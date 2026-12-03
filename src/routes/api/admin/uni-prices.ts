@@ -3,7 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getAdminRecord, getCallerEmail, hasCapability } from "@/lib/admin-auth";
 import { getAdminClient, requireUser } from "@/lib/api-auth";
 import { allowedUrl } from "@/lib/local-gate";
-import { htmlToText, priceCandidates } from "@/lib/uni-price-candidates";
+import {
+  courseCandidates,
+  deadlineCandidates,
+  htmlToText,
+  priceCandidates,
+} from "@/lib/uni-price-candidates";
 
 // The Lumin UNI tables are not in the generated Database types.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -45,7 +50,11 @@ export const Route = createFileRoute("/api/admin/uni-prices")({
       GET: async ({ request }) => {
         const db = await requireUniAdmin(request);
         if (!db) return new Response("Forbidden", { status: 403 });
-        const id = Number(new URL(request.url).searchParams.get("programId"));
+        const q = new URL(request.url).searchParams;
+        const id = Number(q.get("programId"));
+        const field = q.get("field") ?? "tuition";
+        if (!["tuition", "deadline", "courses"].includes(field))
+          return new Response("Bad field", { status: 400 });
         if (!Number.isInteger(id)) return new Response("Bad programId", { status: 400 });
 
         const { data } = await db.from("fact_sources").select("source_url").eq("program_id", id);
@@ -66,7 +75,16 @@ export const Route = createFileRoute("/api/admin/uni-prices")({
           sources.push({
             url,
             loaded: html !== null,
-            candidates: html ? priceCandidates(htmlToText(html)) : [],
+            candidates: !html
+              ? []
+              : field === "deadline"
+                ? deadlineCandidates(htmlToText(html))
+                : field === "courses"
+                  ? courseCandidates(htmlToText(html))
+                  : priceCandidates(htmlToText(html)).map((c) => ({
+                      value: String(c.amount),
+                      context: c.context,
+                    })),
           });
           await new Promise((r) => setTimeout(r, 1000)); // one request per second
         }
@@ -79,10 +97,41 @@ export const Route = createFileRoute("/api/admin/uni-prices")({
         if (!db) return new Response("Forbidden", { status: 403 });
         const b = (await request.json().catch(() => null)) as {
           programId?: number;
+          field?: string;
+          value?: string;
+          sourceUrl?: string;
+          note?: string;
           tuition?: number;
           basis?: string;
           includesFees?: boolean;
         } | null;
+        if (
+          b &&
+          Number.isInteger(b.programId) &&
+          (b.field === "deadline" || b.field === "courses")
+        ) {
+          const value = (b.value ?? "").trim();
+          if (!allowedUrl(b.sourceUrl ?? ""))
+            return new Response("Source must be an official page", { status: 400 });
+          const patch =
+            b.field === "deadline"
+              ? /^20\d{2}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
+                ? {
+                    application_deadline: value,
+                    deadline_note: (b.note ?? "").trim().slice(0, 400) || null,
+                    deadline_source_url: b.sourceUrl,
+                    deadline_checked: new Date().toISOString().slice(0, 10),
+                  }
+                : null
+              : value.length >= 5 && value.length <= 600
+                ? { prerequisites_text: value, prerequisites_source_url: b.sourceUrl }
+                : null;
+          if (!patch) return new Response("Bad request", { status: 400 });
+          const { error } = await db.from("programs").update(patch).eq("id", b.programId);
+          return error
+            ? new Response("Update failed", { status: 500 })
+            : Response.json({ ok: true });
+        }
         if (
           !b ||
           !Number.isInteger(b.programId) ||

@@ -30,3 +30,47 @@ export function priceCandidates(text: string, max = 8): PriceCandidate[] {
   }
   return out;
 }
+
+// Same idea for the other published facts. Suggestions only; a person confirms each one.
+export type FactCandidate = { value: string; context: string };
+
+const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+const DATE =
+  /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?,? (20\d{2})\b/gi;
+const DEADLINE_WORDS = /deadline|due|apply|application|submit/i;
+
+export function deadlineCandidates(text: string, max = 8): FactCandidate[] {
+  const seen = new Set<string>();
+  const out: FactCandidate[] = [];
+  for (const m of text.matchAll(DATE)) {
+    const mm = String(MONTHS.indexOf(m[1]!.toLowerCase()) + 1).padStart(2, "0");
+    const value = `${m[3]}-${mm}-${m[2]!.padStart(2, "0")}`;
+    const at = m.index ?? 0;
+    if (
+      seen.has(value) ||
+      !DEADLINE_WORDS.test(text.slice(Math.max(0, at - 30), at + m[0].length + 20))
+    )
+      continue;
+    seen.add(value);
+    out.push({ value, context: text.slice(Math.max(0, at - 90), at + m[0].length + 60).trim() });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+const COURSE_WORDS =
+  /prerequisite|admission requirements|required courses|required subjects|grade 12/gi;
+
+export function courseCandidates(text: string, max = 5): FactCandidate[] {
+  const out: FactCandidate[] = [];
+  let next = 0;
+  for (const m of text.matchAll(COURSE_WORDS)) {
+    const at = m.index ?? 0;
+    if (at < next) continue;
+    const value = text.slice(at, at + 350).trim();
+    out.push({ value, context: value });
+    next = at + 350;
+    if (out.length >= max) break;
+  }
+  return out;
+}
