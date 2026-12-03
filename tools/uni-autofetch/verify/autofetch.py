@@ -104,8 +104,24 @@ def tuition_patterns(row):
     return "|".join(f"(?:{p})" for p in pats)
 
 
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def deadline_pattern(row):
+    """The stored date written the ways universities write it: January 28, 2027 / Jan. 28, 2027 / 28 January 2027 / 2027-01-28."""
+    d = row.get("application_deadline", "").strip()
+    if not d:
+        return None
+    y, m, day = d.split("-")
+    name, n = MONTHS[int(m) - 1], str(int(day))
+    return rf"{name[:3]}[a-z]*\.?\s+0?{n}(?:st|nd|rd|th)?,?\s+{y}|0?{n}\s+{name[:3]}[a-z]*\.?,?\s+{y}|{d}"
+
+
 def facts(row):
     f = {"tuition": tuition_patterns(row)}
+    dp = deadline_pattern(row)
+    if dp:
+        f["deadline"] = dp
     yrs = row["degree_length_years"].strip()
     if yrs:
         words = {"4": "four", "5": "five"}.get(yrs, yrs)
@@ -126,7 +142,7 @@ def main():
     cache, results = {}, []
     for row in rows:
         urls = []
-        for col in ("source_url", "second_source_url"):
+        for col in ("source_url", "second_source_url", "deadline_source_url"):
             for u in re.findall(r"https?://[^\s;,\"]+", row[col] or ""):
                 u = u.rstrip(".,);")
                 if u not in urls:
@@ -151,7 +167,7 @@ def main():
                 if all(found):
                     hits.append({"url": u, "evidence": found[0] if len(found) == 1 else " | ".join(found)})
             res["facts"][name] = hits
-        res["stored"] = {k: row[k] for k in ("tuition_first_year_cad", "degree_length_years", "admission_range_text", "campus")}
+        res["stored"] = {k: row[k] for k in ("tuition_first_year_cad", "degree_length_years", "admission_range_text", "campus", "application_deadline")}
         results.append(res)
 
     (ROOT / "verify").mkdir(exist_ok=True)
@@ -175,7 +191,14 @@ def main():
         md.append("")
     md.insert(3, f"**{found_n} of {total} facts found with evidence.**\n")
     (ROOT / "verify/autofetch_report.md").write_text("\n".join(md), encoding="utf-8")
-    print(f"{found_n}/{total} facts found")
+    # Facts that were found when the baseline was saved but are not found now: worth a person's look.
+    base = ROOT / "data/baseline_found.txt"
+    lost = []
+    if base.exists():
+        now = {f"{r['university']}:{k}" for r in results for k, h in r["facts"].items() if h}
+        lost = [l for l in base.read_text(encoding="utf-8").splitlines() if l and l not in now]
+    (ROOT / "verify/regressions.txt").write_text("\n".join(lost), encoding="utf-8")
+    print(f"{found_n}/{total} facts found; {len(lost)} lost since baseline")
 
 
 if __name__ == "__main__":

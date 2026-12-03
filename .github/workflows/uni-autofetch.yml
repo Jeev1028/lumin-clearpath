@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  issues: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -17,3 +18,15 @@ jobs:
         with:
           name: uni-autofetch-report
           path: tools/uni-autofetch/verify/autofetch_report.*
+      - name: Open an issue if a fact that used to be found is gone
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s tools/uni-autofetch/verify/regressions.txt ]; then
+            list="$(sed 's/^/- /' tools/uni-autofetch/verify/regressions.txt)"
+            if [ -z "$(gh issue list --state open --label uni-autofetch --json number --jq '.[]')" ]; then
+              gh label create uni-autofetch --color BFD4F2 2>/dev/null || true
+              gh issue create --label uni-autofetch --title "Lumin UNI: stored facts no longer found on source pages" \
+                --body "These facts were found on their source pages before and are not found now. The page may have changed or may need a browser; check by hand."$'\n\n'"$list"
+            fi
+          fi

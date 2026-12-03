@@ -1,0 +1,19 @@
+McMaster:admission average
+McMaster:deadline
+McMaster:degree length
+SFU:admission average
+SFU:campus
+SFU:deadline
+SFU:degree length
+SFU:tuition
+Toronto:campus
+Toronto:tuition
+UBC:campus
+UBC:deadline
+UBC:degree length
+UBC:tuition
+UVic:admission average
+Waterloo:admission average
+Waterloo:deadline
+Waterloo:degree length
+Waterloo:tuition
