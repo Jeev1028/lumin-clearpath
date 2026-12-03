@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Install a headless browser for the pages that load with JavaScript
+        run: pip install playwright && playwright install --with-deps chromium
       - run: PYTHONIOENCODING=utf-8 python3 tools/uni-autofetch/verify/autofetch.py
       - run: head -20 tools/uni-autofetch/verify/autofetch_report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4

@@ -10,7 +10,7 @@ PLAYBOOK.md) or word it differently. It only ever reports, it never edits data.
 Usage:  PYTHONIOENCODING=utf-8 python verify/autofetch.py
 Output: verify/autofetch_report.md and verify/autofetch_report.json
 """
-import csv, gzip, html, json, re, sys, time, urllib.request
+import csv, gzip, html, json, os, re, sys, time, urllib.request
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
@@ -20,6 +20,10 @@ ROOT = Path(__file__).resolve().parent.parent
 UA = "Mozilla/5.0 (compatible; LuminUNI-check/1.0; student project, low volume)"
 DELAY = {"students.ubc.ca": 20}  # seconds, from that site's robots.txt Crawl-delay
 DEFAULT_DELAY = 1.0
+# These sites fill their pages in with JavaScript, so a plain download misses the text. Read them with a
+# headless browser when Playwright is installed (the weekly job installs it); otherwise fall back to a plain download.
+BROWSER_HOSTS = {"future.utoronto.ca", "future.mcmaster.ca"}
+_browser = {}
 
 # What counts as "the published average" being on the page, per university.
 RANGE_PATTERNS = {
@@ -61,12 +65,38 @@ def to_text(raw: str) -> str:
 _last = {}
 
 
+def fetch_browser(url: str):
+    try:
+        if "pw" not in _browser:
+            from playwright.sync_api import sync_playwright
+            pw = sync_playwright().start()
+            exe = os.environ.get("PLAYWRIGHT_CHROMIUM_EXE")  # optional: reuse an installed Chromium
+            _browser["pw"], _browser["b"] = pw, pw.chromium.launch(**({"executable_path": exe} if exe else {}))
+        page = _browser["b"].new_page(user_agent=UA)
+        try:
+            page.goto(url, wait_until="networkidle", timeout=45000)
+            for t in page.get_by_text("Expand All").all()[:1]:  # collapsed tables (Toronto dates)
+                t.click()
+            page.wait_for_timeout(1000)
+            return " ".join(page.inner_text("body").split()), None
+        finally:
+            page.close()
+    except ImportError:
+        return False, None  # Playwright not installed
+    except Exception as e:
+        return None, f"browser {type(e).__name__}: {str(e)[:80]}"
+
+
 def fetch(url: str):
     host = urlparse(url).hostname
     wait = DELAY.get(host, DEFAULT_DELAY) - (time.time() - _last.get(host, 0))
     if wait > 0:
         time.sleep(wait)
     _last[host] = time.time()
+    if host in BROWSER_HOSTS:
+        text, err = fetch_browser(url)
+        if text is not False:
+            return text, err
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"})
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
@@ -114,7 +144,7 @@ def deadline_pattern(row):
         return None
     y, m, day = d.split("-")
     name, n = MONTHS[int(m) - 1], str(int(day))
-    return rf"{name[:3]}[a-z]*\.?\s+0?{n}(?:st|nd|rd|th)?,?\s+{y}|0?{n}\s+{name[:3]}[a-z]*\.?,?\s+{y}|{d}"
+    return rf"{name[:3]}[a-z]*\.?\s+0?{n}(?:st|nd|rd|th)?,?\s+{y}|0?{n}\s+{name[:3]}[a-z]*\.?,?\s+{y}|{d}|\b{name[:3]}[a-z]*\.?\s+0?{n}\b"  # last form: no year (weaker; the evidence sentence shows the context)
 
 
 def facts(row):
