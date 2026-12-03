@@ -58,10 +58,23 @@ export const Route = createFileRoute("/api/admin/uni-prices")({
         if (!Number.isInteger(id)) return new Response("Bad programId", { status: 400 });
 
         const { data } = await db.from("fact_sources").select("source_url").eq("program_id", id);
+        // The page the stored deadline/courses came from is the best place to look first.
+        const { data: prog } = await db
+          .from("programs")
+          .select("deadline_source_url,prerequisites_source_url")
+          .eq("id", id)
+          .maybeSingle();
+        const own: string[] =
+          field === "deadline"
+            ? [prog?.deadline_source_url]
+            : field === "courses"
+              ? [prog?.prerequisites_source_url]
+              : [];
         const urls: string[] = [
-          ...new Set<string>(
-            ((data ?? []) as { source_url: string }[]).flatMap((r) => r.source_url.split(" ; ")),
-          ),
+          ...new Set<string>([
+            ...own.filter(Boolean).flatMap((u) => u.split(" ; ")),
+            ...((data ?? []) as { source_url: string }[]).flatMap((r) => r.source_url.split(" ; ")),
+          ]),
         ].slice(0, 4);
 
         const sources = [];
