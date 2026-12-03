@@ -55,8 +55,8 @@ function SaveButton({ programId }: { programId: number }) {
   });
   if (saved?.has(programId))
     return (
-      <Link to="/uni/saved" className="inline-block text-sm text-accent underline underline-offset-4">
-        Saved, view in My applications
+      <Link to="/uni/dashboard" className="inline-block text-sm text-accent underline underline-offset-4">
+        Saved, view on my dashboard
       </Link>
     );
   return (

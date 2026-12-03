@@ -9,6 +9,9 @@ type Q = {
   update: (v: object) => Q;
   delete: () => Q;
   eq: (c: string, v: string | number) => Q;
+  in: (c: string, v: (string | number)[]) => Q;
+  gte: (c: string, v: string) => Q;
+  limit: (n: number) => Q;
   order: (c: string, o?: object) => Q;
   single: () => Q;
   then: PromiseLike<{ data: unknown; error: { message: string } | null }>["then"];
@@ -28,7 +31,10 @@ export type StageId = (typeof STAGES)[number]["id"];
 export type Urgency = "none" | "overdue" | "urgent" | "soon" | "ok";
 
 /** Colour-coded deadline status: red within 7 days, amber within 21. */
-export function urgency(deadline: string | null, today = new Date()): { level: Urgency; days: number | null } {
+export function urgency(
+  deadline: string | null,
+  today = new Date(),
+): { level: Urgency; days: number | null } {
   if (!deadline) return { level: "none", days: null };
   // whole calendar days, so "yesterday" is -1 and "today" is 0
   const d = new Date(`${deadline}T00:00:00`);
