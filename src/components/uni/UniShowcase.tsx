@@ -87,7 +87,7 @@ export function UniShowcase() {
                             ? money(+p.tuition_first_year_cad)
                             : "Not found"}
                         </td>
-                        <td className="py-2.5 pr-3 tabular-nums">
+                        <td className="whitespace-nowrap py-2.5 pr-3 tabular-nums">
                           {p.application_deadline ?? "Not collected"}
                         </td>
                         <td className="py-2.5 text-muted-foreground">
