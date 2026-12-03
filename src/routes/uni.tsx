@@ -55,14 +55,14 @@ function SaveButton({ programId }: { programId: number }) {
   });
   if (saved?.has(programId))
     return (
-      <Link to="/uni/saved" className="mt-2 inline-block text-sm text-accent underline underline-offset-4">
+      <Link to="/uni/saved" className="inline-block text-sm text-accent underline underline-offset-4">
         Saved, view in My applications
       </Link>
     );
   return (
     <button
       type="button"
-      className="mt-2 rounded-xl border-2 border-border px-3 py-1 text-sm font-semibold hover:border-accent"
+      className="rounded-xl border-2 border-border px-3 py-1 text-sm font-medium hover:border-accent"
       onClick={async () => {
         if (!user) return void navigate({ to: "/auth" });
         const { error } = await uniDb.from("uni_applications").insert({ user_id: user.id, program_id: programId });
@@ -82,8 +82,8 @@ const pct = (v: number) => Math.min(100, Math.max(0, ((v - MIN) / (MAX - MIN)) *
 const money = (n: number) =>
   "$" +
   n.toLocaleString("en-CA", {
-    minimumFractionDigits: n % 1 ? 2 : 0,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
   });
 
 async function fetchPrograms(): Promise<Row[]> {
@@ -134,8 +134,8 @@ function UniPage() {
             Six universities in BC and Ontario, side by side: first-year tuition, degree length and
             the admission average each one publishes. Every fact links to the page it came from.
           </p>
-          <p className="mt-6 max-w-2xl rounded-xl border-l-4 border-accent bg-card/60 px-4 py-3 text-sm">
-            <b>Read this first.</b> A student collected these facts from each university's own
+          <p className="mt-6 max-w-2xl rounded-xl border border-border/70 bg-card/60 px-4 py-3 text-sm">
+            <b className="font-medium">Read this first.</b> A student collected these facts from each university's own
             website. They can be out of date or wrong, and this site is not affiliated with any
             university. Confirm on the university's page before you apply.
           </p>
@@ -208,6 +208,7 @@ function UniPage() {
                   const none = p.avg_low == null;
                   const lo = +(p.avg_low ?? 0);
                   const hi = +(p.avg_high ?? 0);
+                  const inside = !none && avg >= lo && (!!p.avg_open_ended || avg <= hi);
                   const status = none
                     ? "No published range to compare with."
                     : avg < lo
@@ -220,15 +221,16 @@ function UniPage() {
                       <div className="border-t border-border/60 py-3 font-display text-sm font-semibold">
                         {p.universities.name}
                       </div>
-                      <div className="relative h-11 border-t border-border/60">
+                      <div className="relative h-12 border-t border-border/60">
                         {none ? (
-                          <div className="absolute inset-x-0 top-[11px] h-[22px] overflow-hidden rounded-full bg-muted/60 pl-3 text-xs leading-[22px] whitespace-nowrap text-muted-foreground">
+                          <div className="absolute inset-x-0 top-3 h-6 overflow-hidden rounded-full bg-muted/60 pl-3 text-xs leading-6 whitespace-nowrap text-muted-foreground">
                             No first-year range published
                           </div>
                         ) : (
                           <div
                             className={cn(
-                              "absolute top-[11px] h-[22px] bg-accent",
+                              "absolute top-3 h-6",
+                              inside ? "bg-accent" : "bg-muted-foreground/30",
                               p.avg_open_ended
                                 ? "rounded-l-full [mask-image:linear-gradient(90deg,#000_55%,transparent)]"
                                 : "rounded-full",
@@ -238,7 +240,10 @@ function UniPage() {
                         )}
                         {!none && (
                           <span
-                            className="absolute top-[11px] z-10 hidden pl-3 text-xs sm:block leading-[22px] font-semibold whitespace-nowrap text-accent-foreground"
+                            className={cn(
+                              "absolute top-3 z-10 hidden pl-3 text-xs leading-6 font-medium whitespace-nowrap sm:block",
+                              inside ? "text-accent-foreground" : "text-foreground",
+                            )}
                             style={{ left: `${pct(lo)}%` }}
                           >
                             {p.admission_range_text}
@@ -258,7 +263,7 @@ function UniPage() {
                 })}
               </div>
               <p className="mt-4 max-w-3xl text-xs text-muted-foreground">
-                Bright bar: the published range. A bar that fades to the right is a minimum with no
+                Bar: the published range, bright when your average is inside it. A bar that fades to the right is a minimum with no
                 top end. Grey: no first-year range published. Reading used: high 80s is 87–89, low
                 90s is 90–93, mid 90s is 94–96.
               </p>
@@ -360,9 +365,9 @@ function ProgramCard({ p }: { p: Row }) {
   };
   return (
     <article className="overflow-hidden rounded-2xl border border-border/70 bg-card/70">
-      <div className="grid gap-x-5 gap-y-3 p-5 sm:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div className="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div className="col-span-full sm:col-span-1">
-          <h3 className="font-display text-lg leading-tight font-semibold">
+          <h3 className="font-display text-lg leading-tight font-medium">
             {p.universities.name}: {p.title}
           </h3>
           <div className="mt-1 text-sm text-muted-foreground">
@@ -376,25 +381,23 @@ function ProgramCard({ p }: { p: Row }) {
         <Stat k="Degree length">
           {p.degree_length_years ? `${+p.degree_length_years} years` : "Not found"}
         </Stat>
-        <div>
-          <div className="text-xs text-muted-foreground">Published average</div>
-          <div className="font-display text-lg font-semibold">{p.admission_range_text ?? "None"}</div>
-          <div className="mt-1 text-xs text-muted-foreground">
-            {p.application_deadline
-              ? `Apply by ${p.application_deadline}`
-              : "Deadline not collected yet"}
+        <Stat k="Published average">{p.admission_range_text ?? "None"}</Stat>
+        <div className="col-span-full grid gap-x-6 gap-y-3 border-t border-border/60 pt-4 sm:grid-cols-[1.5fr_3fr]">
+          <div>
+            <div className="text-xs text-muted-foreground">Apply by</div>
+            <div className="text-base font-medium tabular-nums">
+              {p.application_deadline ?? "Not collected yet"}
+            </div>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            <span className="font-semibold">Required courses: </span>
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Required courses: </span>
             {p.prerequisites_text ?? "not collected yet"}
           </p>
+        </div>
+        <div className="col-span-full flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <SaveButton programId={p.id} />
-          <span
-            className={cn(
-              "mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold",
-              twice ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-400/20 text-amber-200",
-            )}
-          >
+          <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+            <span aria-hidden className={cn("h-2 w-2 rounded-full", twice ? "bg-emerald-400" : "bg-amber-300")} />
             {twice ? "Checked twice" : "Checked once"}
           </span>
         </div>
@@ -446,7 +449,7 @@ function Stat({ k, note, children }: { k: string; note?: string; children: React
   return (
     <div>
       <div className="text-xs text-muted-foreground">{k}</div>
-      <div className="font-display text-lg font-semibold">{children}</div>
+      <div className="font-display text-lg font-medium tabular-nums">{children}</div>
       {note && <div className="text-xs text-muted-foreground">{note}</div>}
     </div>
   );

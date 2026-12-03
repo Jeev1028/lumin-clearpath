@@ -1,6 +1,6 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { ArrowUp, Sparkles } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -44,7 +44,6 @@ export function UniChat({ average }: { average: number }) {
   return (
     <div className="rounded-3xl border border-border/70 bg-card/70 p-5 shadow-panel backdrop-blur-sm sm:p-7">
       <div className="mb-4 flex items-center gap-2">
-        <Sparkles className="h-5 w-5 text-accent" aria-hidden />
         <h2 className="font-display text-xl font-semibold">Ask Lumin AI about these programs</h2>
       </div>
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
