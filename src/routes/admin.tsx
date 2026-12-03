@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { UniPricesAdmin } from "@/components/lumin/UniPricesAdmin";
 import { useAdminStatus, type AdminRecord } from "@/hooks/useAdminStatus";
 import { useAuth } from "@/hooks/useAuth";
 import type { AdminCapability } from "@/lib/admin-auth";
@@ -476,6 +477,7 @@ function AdminPage() {
     admin.can_view_grades && "grades",
     admin.can_manage_notices && "notices",
     admin.can_send_email && "email",
+    admin.is_root && "uni-prices",
   ].filter(Boolean) as string[];
 
   return (
@@ -508,6 +510,7 @@ function AdminPage() {
               {admin.can_view_grades && <TabsTrigger value="grades">Grades</TabsTrigger>}
               {admin.can_manage_notices && <TabsTrigger value="notices">Notices</TabsTrigger>}
               {admin.can_send_email && <TabsTrigger value="email">Email</TabsTrigger>}
+              {admin.is_root && <TabsTrigger value="uni-prices">Uni prices</TabsTrigger>}
             </TabsList>
 
             {admin.can_view_users && (
@@ -780,6 +783,12 @@ function AdminPage() {
                     ManageBac integration is connected — no manual grade entry is planned.
                   </p>
                 </div>
+              </TabsContent>
+            )}
+
+            {admin.is_root && (
+              <TabsContent value="uni-prices">
+                <UniPricesAdmin />
               </TabsContent>
             )}
 

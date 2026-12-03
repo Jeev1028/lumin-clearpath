@@ -91,7 +91,7 @@ const ALLOWED_HOSTS = new Set([
 ]);
 const MAX_REDIRECTS = 3;
 
-function allowedUrl(raw: string): URL | null {
+export function allowedUrl(raw: string): URL | null {
   let u: URL;
   try {
     u = new URL(raw);

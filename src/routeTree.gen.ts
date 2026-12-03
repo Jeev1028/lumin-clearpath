@@ -52,6 +52,7 @@ import { Route as ApiAdminGroupsRouteImport } from './routes/api/admin/groups'
 import { Route as ApiAdminMeRouteImport } from './routes/api/admin/me'
 import { Route as ApiAdminNoticesRouteImport } from './routes/api/admin/notices'
 import { Route as ApiAdminSendEmailRouteImport } from './routes/api/admin/send-email'
+import { Route as ApiAdminUniPricesRouteImport } from './routes/api/admin/uni-prices'
 import { Route as ApiAdminUsersRouteImport } from './routes/api/admin/users'
 import { Route as ApiCalendarFeedLinkRouteImport } from './routes/api/calendar-feed/link'
 import { Route as ApiFlashcardsGenerateRouteImport } from './routes/api/flashcards/generate'
@@ -288,6 +289,11 @@ const ApiAdminSendEmailRoute = ApiAdminSendEmailRouteImport.update({
   path: '/api/admin/send-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminUniPricesRoute = ApiAdminUniPricesRouteImport.update({
+  id: '/api/admin/uni-prices',
+  path: '/api/admin/uni-prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminUsersRoute = ApiAdminUsersRouteImport.update({
   id: '/api/admin/users',
   path: '/api/admin/users',
@@ -443,6 +449,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/me': typeof ApiAdminMeRoute
   '/api/admin/notices': typeof ApiAdminNoticesRoute
   '/api/admin/send-email': typeof ApiAdminSendEmailRoute
+  '/api/admin/uni-prices': typeof ApiAdminUniPricesRoute
   '/api/admin/users': typeof ApiAdminUsersRoute
   '/api/calendar-feed/link': typeof ApiCalendarFeedLinkRoute
   '/api/flashcards/generate': typeof ApiFlashcardsGenerateRoute
@@ -508,6 +515,7 @@ export interface FileRoutesByTo {
   '/api/admin/me': typeof ApiAdminMeRoute
   '/api/admin/notices': typeof ApiAdminNoticesRoute
   '/api/admin/send-email': typeof ApiAdminSendEmailRoute
+  '/api/admin/uni-prices': typeof ApiAdminUniPricesRoute
   '/api/admin/users': typeof ApiAdminUsersRoute
   '/api/calendar-feed/link': typeof ApiCalendarFeedLinkRoute
   '/api/flashcards/generate': typeof ApiFlashcardsGenerateRoute
@@ -574,6 +582,7 @@ export interface FileRoutesById {
   '/api/admin/me': typeof ApiAdminMeRoute
   '/api/admin/notices': typeof ApiAdminNoticesRoute
   '/api/admin/send-email': typeof ApiAdminSendEmailRoute
+  '/api/admin/uni-prices': typeof ApiAdminUniPricesRoute
   '/api/admin/users': typeof ApiAdminUsersRoute
   '/api/calendar-feed/link': typeof ApiCalendarFeedLinkRoute
   '/api/flashcards/generate': typeof ApiFlashcardsGenerateRoute
@@ -641,6 +650,7 @@ export interface FileRouteTypes {
     | '/api/admin/me'
     | '/api/admin/notices'
     | '/api/admin/send-email'
+    | '/api/admin/uni-prices'
     | '/api/admin/users'
     | '/api/calendar-feed/link'
     | '/api/flashcards/generate'
@@ -706,6 +716,7 @@ export interface FileRouteTypes {
     | '/api/admin/me'
     | '/api/admin/notices'
     | '/api/admin/send-email'
+    | '/api/admin/uni-prices'
     | '/api/admin/users'
     | '/api/calendar-feed/link'
     | '/api/flashcards/generate'
@@ -771,6 +782,7 @@ export interface FileRouteTypes {
     | '/api/admin/me'
     | '/api/admin/notices'
     | '/api/admin/send-email'
+    | '/api/admin/uni-prices'
     | '/api/admin/users'
     | '/api/calendar-feed/link'
     | '/api/flashcards/generate'
@@ -837,6 +849,7 @@ export interface RootRouteChildren {
   ApiAdminMeRoute: typeof ApiAdminMeRoute
   ApiAdminNoticesRoute: typeof ApiAdminNoticesRoute
   ApiAdminSendEmailRoute: typeof ApiAdminSendEmailRoute
+  ApiAdminUniPricesRoute: typeof ApiAdminUniPricesRoute
   ApiAdminUsersRoute: typeof ApiAdminUsersRoute
   ApiFlashcardsGenerateRoute: typeof ApiFlashcardsGenerateRoute
   ApiGoogleCalendarCallbackRoute: typeof ApiGoogleCalendarCallbackRoute
@@ -1161,6 +1174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminSendEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/uni-prices': {
+      id: '/api/admin/uni-prices'
+      path: '/api/admin/uni-prices'
+      fullPath: '/api/admin/uni-prices'
+      preLoaderRoute: typeof ApiAdminUniPricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/users': {
       id: '/api/admin/users'
       path: '/api/admin/users'
@@ -1360,6 +1380,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminMeRoute: ApiAdminMeRoute,
   ApiAdminNoticesRoute: ApiAdminNoticesRoute,
   ApiAdminSendEmailRoute: ApiAdminSendEmailRoute,
+  ApiAdminUniPricesRoute: ApiAdminUniPricesRoute,
   ApiAdminUsersRoute: ApiAdminUsersRoute,
   ApiFlashcardsGenerateRoute: ApiFlashcardsGenerateRoute,
   ApiGoogleCalendarCallbackRoute: ApiGoogleCalendarCallbackRoute,
