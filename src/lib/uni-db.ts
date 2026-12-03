@@ -45,3 +45,12 @@ export function urgency(
   if (days <= 21) return { level: "soon", days };
   return { level: "ok", days };
 }
+
+/** Badge colours for a deadline's urgency (light theme). */
+export const URGENCY_TONE: Record<Urgency, string> = {
+  none: "bg-muted text-muted-foreground",
+  overdue: "bg-red-100 text-red-800",
+  urgent: "bg-red-100 text-red-800",
+  soon: "bg-amber-100 text-amber-900",
+  ok: "bg-emerald-100 text-emerald-800",
+};

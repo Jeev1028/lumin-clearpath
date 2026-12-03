@@ -1,27 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { SiteHeader } from "@/components/lumin/SiteHeader";
+import { UniShell } from "@/components/uni/UniShell";
 import { useAuth } from "@/hooks/useAuth";
-import { STAGES, type StageId, uniDb, urgency, type Urgency } from "@/lib/uni-db";
+import { STAGES, type StageId, uniDb, urgency, URGENCY_TONE } from "@/lib/uni-db";
 import { cn } from "@/lib/utils";
-
-export const Route = createFileRoute("/uni_/dashboard")({
-  head: () => ({ meta: [{ title: "My dashboard — Lumin UNI" }] }),
-  component: DashboardPage,
-  errorComponent: () => (
-    <div className="min-h-screen bg-deep">
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-6 py-20">
-        <h1 className="font-display text-3xl font-semibold">Your dashboard hit a problem</h1>
-        <p className="mt-3 text-muted-foreground">
-          Reload the page. The rest of ClearPath is not affected.
-        </p>
-      </main>
-    </div>
-  ),
-});
 
 type Task = { id: string; title: string; due_date: string | null; done: boolean };
 type App = {
@@ -42,14 +26,6 @@ type Change = {
   old_value: string | null;
   new_value: string | null;
   changed_at: string;
-};
-
-const TONE: Record<Urgency, string> = {
-  none: "bg-muted/60 text-muted-foreground",
-  overdue: "bg-red-500/25 text-red-200",
-  urgent: "bg-red-500/25 text-red-200",
-  soon: "bg-amber-400/25 text-amber-100",
-  ok: "bg-emerald-500/20 text-emerald-200",
 };
 
 const FIELD: Record<string, string> = {
@@ -76,7 +52,7 @@ function when(days: number | null) {
 
 const SEEN_KEY = (id: string) => `uni-dashboard-seen:${id}`;
 
-function DashboardPage() {
+export function UniDashboard() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
 
@@ -176,8 +152,7 @@ function DashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-deep">
-      <SiteHeader />
+    <UniShell>
       <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
         <section className="pt-10 pb-4">
           <h1 className="font-display text-4xl font-semibold sm:text-5xl">My dashboard</h1>
@@ -241,7 +216,7 @@ function DashboardPage() {
                           <span
                             className={cn(
                               "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                              TONE[u.level],
+                              URGENCY_TONE[u.level],
                             )}
                           >
                             {n.date}, {when(u.days)}
@@ -319,6 +294,6 @@ function DashboardPage() {
           </>
         )}
       </main>
-    </div>
+    </UniShell>
   );
 }

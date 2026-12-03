@@ -140,7 +140,7 @@ export function ReminderBell() {
             <DropdownMenuLabel>Lumin UNI</DropdownMenuLabel>
             {uniItems.slice(0, 6).map((r) => (
               <DropdownMenuItem key={r.id} asChild className="cursor-pointer flex-col items-start gap-0.5">
-                <Link to="/uni/dashboard">
+                <Link to="/uni">
                   <span className="truncate text-sm font-medium">{r.label}</span>
                   <span className={`text-xs ${r.red ? "text-destructive" : "text-accent"}`}>
                     {r.when} ({r.date})

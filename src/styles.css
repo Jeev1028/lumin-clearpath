@@ -671,3 +671,40 @@ html[data-hide-boot-cover="true"] #native-boot-cover {
 .skip-to-content:focus {
   left: 0;
 }
+
+/* Lumin UNI is its own product, so it has its own look. Every colour and typeface for it lives in this
+   one block (the rest of the app reads these same variables), so changing the brand means editing here.
+   Ink-on-paper neutrals, one teal accent, serif headings. */
+.uni-theme {
+  --background: oklch(0.975 0.004 230);
+  --foreground: oklch(0.22 0.03 255);
+  --card: oklch(0.995 0.002 230);
+  --card-foreground: oklch(0.22 0.03 255);
+  --popover: oklch(0.995 0.002 230);
+  --popover-foreground: oklch(0.22 0.03 255);
+  --primary: oklch(0.25 0.04 255);
+  --primary-foreground: oklch(0.985 0.003 230);
+  --secondary: oklch(0.94 0.008 235);
+  --secondary-foreground: oklch(0.22 0.03 255);
+  --muted: oklch(0.955 0.006 232);
+  --muted-foreground: oklch(0.46 0.025 255);
+  --accent: oklch(0.47 0.1 185);
+  --accent-foreground: oklch(0.985 0.003 230);
+  --destructive: oklch(0.5 0.19 27);
+  --border: oklch(0.89 0.008 240);
+  --input: oklch(0.89 0.008 240);
+  --ring: oklch(0.47 0.1 185);
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+.uni-theme .bg-gradient-lumin {
+  background-image: none;
+  background-color: var(--primary);
+}
+.uni-theme .shadow-panel {
+  box-shadow: 0 1px 2px oklch(0.22 0.03 255 / 0.08);
+}

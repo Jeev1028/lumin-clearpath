@@ -43,7 +43,7 @@ import { Route as ChatIndexRouteImport } from './routes/chat.index'
 import { Route as ChatThreadIdRouteImport } from './routes/chat.$threadId'
 import { Route as FlashcardsIndexRouteImport } from './routes/flashcards.index'
 import { Route as FlashcardsDeckIdRouteImport } from './routes/flashcards.$deckId'
-import { Route as UniDashboardRouteImport } from './routes/uni_.dashboard'
+import { Route as UniCompareRouteImport } from './routes/uni_.compare'
 import { Route as UniSavedRouteImport } from './routes/uni_.saved'
 import { Route as ApiAdaptiveLevelCheckRouteImport } from './routes/api/adaptive/level-check'
 import { Route as ApiAdaptivePracticeRouteImport } from './routes/api/adaptive/practice'
@@ -245,9 +245,9 @@ const FlashcardsDeckIdRoute = FlashcardsDeckIdRouteImport.update({
   path: '/flashcards/$deckId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UniDashboardRoute = UniDashboardRouteImport.update({
-  id: '/uni_/dashboard',
-  path: '/uni/dashboard',
+const UniCompareRoute = UniCompareRouteImport.update({
+  id: '/uni_/compare',
+  path: '/uni/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UniSavedRoute = UniSavedRouteImport.update({
@@ -444,7 +444,7 @@ export interface FileRoutesByFullPath {
   '/api/uni-chat': typeof ApiUniChatRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
   '/flashcards/$deckId': typeof FlashcardsDeckIdRoute
-  '/uni/dashboard': typeof UniDashboardRoute
+  '/uni/compare': typeof UniCompareRoute
   '/uni/saved': typeof UniSavedRoute
   '/chat/': typeof ChatIndexRoute
   '/flashcards/': typeof FlashcardsIndexRoute
@@ -511,7 +511,7 @@ export interface FileRoutesByTo {
   '/api/uni-chat': typeof ApiUniChatRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
   '/flashcards/$deckId': typeof FlashcardsDeckIdRoute
-  '/uni/dashboard': typeof UniDashboardRoute
+  '/uni/compare': typeof UniCompareRoute
   '/uni/saved': typeof UniSavedRoute
   '/chat': typeof ChatIndexRoute
   '/flashcards': typeof FlashcardsIndexRoute
@@ -579,7 +579,7 @@ export interface FileRoutesById {
   '/api/uni-chat': typeof ApiUniChatRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
   '/flashcards/$deckId': typeof FlashcardsDeckIdRoute
-  '/uni_/dashboard': typeof UniDashboardRoute
+  '/uni_/compare': typeof UniCompareRoute
   '/uni_/saved': typeof UniSavedRoute
   '/chat/': typeof ChatIndexRoute
   '/flashcards/': typeof FlashcardsIndexRoute
@@ -648,7 +648,7 @@ export interface FileRouteTypes {
     | '/api/uni-chat'
     | '/chat/$threadId'
     | '/flashcards/$deckId'
-    | '/uni/dashboard'
+    | '/uni/compare'
     | '/uni/saved'
     | '/chat/'
     | '/flashcards/'
@@ -715,7 +715,7 @@ export interface FileRouteTypes {
     | '/api/uni-chat'
     | '/chat/$threadId'
     | '/flashcards/$deckId'
-    | '/uni/dashboard'
+    | '/uni/compare'
     | '/uni/saved'
     | '/chat'
     | '/flashcards'
@@ -782,7 +782,7 @@ export interface FileRouteTypes {
     | '/api/uni-chat'
     | '/chat/$threadId'
     | '/flashcards/$deckId'
-    | '/uni_/dashboard'
+    | '/uni_/compare'
     | '/uni_/saved'
     | '/chat/'
     | '/flashcards/'
@@ -850,7 +850,7 @@ export interface RootRouteChildren {
   ApiUniChatRoute: typeof ApiUniChatRoute
   ChatThreadIdRoute: typeof ChatThreadIdRoute
   FlashcardsDeckIdRoute: typeof FlashcardsDeckIdRoute
-  UniDashboardRoute: typeof UniDashboardRoute
+  UniCompareRoute: typeof UniCompareRoute
   UniSavedRoute: typeof UniSavedRoute
   ChatIndexRoute: typeof ChatIndexRoute
   FlashcardsIndexRoute: typeof FlashcardsIndexRoute
@@ -1124,11 +1124,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FlashcardsDeckIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/uni_/dashboard': {
-      id: '/uni_/dashboard'
-      path: '/uni/dashboard'
-      fullPath: '/uni/dashboard'
-      preLoaderRoute: typeof UniDashboardRouteImport
+    '/uni_/compare': {
+      id: '/uni_/compare'
+      path: '/uni/compare'
+      fullPath: '/uni/compare'
+      preLoaderRoute: typeof UniCompareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/uni_/saved': {
@@ -1389,7 +1389,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiUniChatRoute: ApiUniChatRoute,
   ChatThreadIdRoute: ChatThreadIdRoute,
   FlashcardsDeckIdRoute: FlashcardsDeckIdRoute,
-  UniDashboardRoute: UniDashboardRoute,
+  UniCompareRoute: UniCompareRoute,
   UniSavedRoute: UniSavedRoute,
   ChatIndexRoute: ChatIndexRoute,
   FlashcardsIndexRoute: FlashcardsIndexRoute,

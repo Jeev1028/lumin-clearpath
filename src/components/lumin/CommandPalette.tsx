@@ -50,7 +50,6 @@ const PAGES = [
   { to: "/flashcards", label: "Flashcards", icon: Layers },
   { to: "/chat", label: "Lumin AI", icon: Sparkles },
   { to: "/uni", label: "Lumin UNI", icon: GraduationCap },
-  { to: "/uni/dashboard", label: "My UNI dashboard", icon: GraduationCap },
   { to: "/account", label: "Settings", icon: Settings },
 ] as const;
 

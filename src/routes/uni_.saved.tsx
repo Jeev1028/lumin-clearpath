@@ -3,24 +3,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { SiteHeader } from "@/components/lumin/SiteHeader";
+import { UniError, UniShell } from "@/components/uni/UniShell";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { STAGES, type StageId, uniDb, urgency, type Urgency } from "@/lib/uni-db";
+import { STAGES, type StageId, uniDb, urgency, URGENCY_TONE } from "@/lib/uni-db";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/uni_/saved")({
   head: () => ({ meta: [{ title: "My applications — Lumin UNI" }] }),
   component: SavedPage,
-  errorComponent: () => (
-    <div className="min-h-screen bg-deep">
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-6 py-20">
-        <h1 className="font-display text-3xl font-semibold">Your applications hit a problem</h1>
-        <p className="mt-3 text-muted-foreground">Reload the page. The rest of ClearPath is not affected.</p>
-      </main>
-    </div>
-  ),
+  errorComponent: UniError,
 });
 
 type Task = { id: string; title: string; due_date: string | null; done: boolean };
@@ -36,14 +28,6 @@ type App = {
     universities: { name: string };
   };
   uni_application_tasks: Task[];
-};
-
-const TONE: Record<Urgency, string> = {
-  none: "bg-muted/60 text-muted-foreground",
-  overdue: "bg-red-500/25 text-red-200",
-  urgent: "bg-red-500/25 text-red-200",
-  soon: "bg-amber-400/25 text-amber-100",
-  ok: "bg-emerald-500/20 text-emerald-200",
 };
 
 function deadlineText(d: string | null) {
@@ -89,33 +73,42 @@ function SavedPage() {
   const apps = data ?? [];
   const urgent = apps
     .filter((a) => ["interested", "in_progress"].includes(a.stage))
-    .filter((a) => ["urgent", "overdue", "soon"].includes(urgency(a.programs.application_deadline).level))
+    .filter((a) =>
+      ["urgent", "overdue", "soon"].includes(urgency(a.programs.application_deadline).level),
+    )
     .sort((a, b) => (a.programs.application_deadline! > b.programs.application_deadline! ? 1 : -1));
 
   return (
-    <div className="min-h-screen bg-deep">
-      <SiteHeader />
+    <UniShell>
       <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
         <section className="pt-10 pb-4">
           <h1 className="font-display text-4xl font-semibold sm:text-5xl">My applications</h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             Track each program from interested to decision, and add your own to-dos like a
             supplemental essay or a reference letter.{" "}
-            <Link to="/uni" className="text-accent underline underline-offset-4">
+            <Link to="/uni/compare" className="text-accent underline underline-offset-4">
               Find programs to save
             </Link>
           </p>
         </section>
 
         {urgent.length > 0 && (
-          <section aria-label="Deadline reminders" className="mb-6 rounded-2xl border border-border/70 bg-card/70 p-4">
+          <section
+            aria-label="Deadline reminders"
+            className="mb-6 rounded-2xl border border-border/70 bg-card/70 p-4"
+          >
             <h2 className="font-display text-lg font-semibold">Deadlines coming up</h2>
             <ul className="mt-2 space-y-1 text-sm">
               {urgent.map((a) => {
                 const u = urgency(a.programs.application_deadline);
                 return (
                   <li key={a.id} className="flex flex-wrap items-center gap-2">
-                    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", TONE[u.level])}>
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                        URGENCY_TONE[u.level],
+                      )}
+                    >
                       {deadlineText(a.programs.application_deadline)}
                     </span>
                     {a.programs.universities.name}: {a.programs.title}
@@ -130,8 +123,10 @@ function SavedPage() {
         {!isLoading && apps.length === 0 && (
           <p className="rounded-2xl border border-border/70 bg-card/70 p-6 text-muted-foreground">
             Nothing saved yet. Open a program on the{" "}
-            <Link to="/uni" className="text-accent underline underline-offset-4">Lumin UNI page</Link> and choose
-            "Save to my applications".
+            <Link to="/uni/compare" className="text-accent underline underline-offset-4">
+              comparison
+            </Link>{" "}
+            and choose "Save to my applications".
           </p>
         )}
 
@@ -146,22 +141,33 @@ function SavedPage() {
                       {a.programs.universities.name}: {a.programs.title}
                     </h2>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-                      <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", TONE[u.level])}>
+                      <span
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                          URGENCY_TONE[u.level],
+                        )}
+                      >
                         {deadlineText(a.programs.application_deadline)}
                       </span>
                       {a.programs.application_deadline && (
                         <span className="text-muted-foreground">
                           {a.programs.application_deadline}
-                          {a.programs.deadline_checked ? `, checked ${a.programs.deadline_checked}` : ""}
+                          {a.programs.deadline_checked
+                            ? `, checked ${a.programs.deadline_checked}`
+                            : ""}
                         </span>
                       )}
                     </div>
                     {a.programs.deadline_note && (
-                      <p className="mt-1 text-xs text-muted-foreground">{a.programs.deadline_note}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {a.programs.deadline_note}
+                      </p>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <label className="sr-only" htmlFor={`st-${a.id}`}>Stage</label>
+                    <label className="sr-only" htmlFor={`st-${a.id}`}>
+                      Stage
+                    </label>
                     <select
                       id={`st-${a.id}`}
                       value={a.stage}
@@ -175,18 +181,16 @@ function SavedPage() {
                       className="rounded-xl border-2 border-border bg-background/60 px-3 py-1.5 text-sm"
                     >
                       {STAGES.map((s) => (
-                        <option key={s.id} value={s.id}>{s.label}</option>
+                        <option key={s.id} value={s.id}>
+                          {s.label}
+                        </option>
                       ))}
                     </select>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() =>
-                        void uniDb
-                          .from("uni_applications")
-                          .delete()
-                          .eq("id", a.id)
-                          .then(done)
+                        void uniDb.from("uni_applications").delete().eq("id", a.id).then(done)
                       }
                     >
                       Remove
@@ -208,7 +212,7 @@ function SavedPage() {
           })}
         </div>
       </main>
-    </div>
+    </UniShell>
   );
 }
 
@@ -225,7 +229,8 @@ function TaskList({
 }) {
   const [title, setTitle] = useState("");
   const [due, setDue] = useState("");
-  const done = (r: { error: { message: string } | null }) => (r.error ? onError(new Error(r.error.message)) : onChange());
+  const done = (r: { error: { message: string } | null }) =>
+    r.error ? onError(new Error(r.error.message)) : onChange();
 
   return (
     <div className="mt-4">
@@ -239,16 +244,26 @@ function TaskList({
                 type="checkbox"
                 checked={t.done}
                 aria-label={`Done: ${t.title}`}
-                onChange={(e) => void uniDb.from("uni_application_tasks").update({ done: e.target.checked }).eq("id", t.id).then(done)}
+                onChange={(e) =>
+                  void uniDb
+                    .from("uni_application_tasks")
+                    .update({ done: e.target.checked })
+                    .eq("id", t.id)
+                    .then(done)
+                }
               />
               <span className={t.done ? "text-muted-foreground line-through" : ""}>{t.title}</span>
               {t.due_date && !t.done && (
-                <span className={cn("rounded-full px-2 py-0.5 text-xs", TONE[tu.level])}>{t.due_date}</span>
+                <span className={cn("rounded-full px-2 py-0.5 text-xs", URGENCY_TONE[tu.level])}>
+                  {t.due_date}
+                </span>
               )}
               <button
                 type="button"
                 className="ml-auto text-xs text-muted-foreground hover:text-foreground"
-                onClick={() => void uniDb.from("uni_application_tasks").delete().eq("id", t.id).then(done)}
+                onClick={() =>
+                  void uniDb.from("uni_application_tasks").delete().eq("id", t.id).then(done)
+                }
               >
                 Delete
               </button>
@@ -289,7 +304,9 @@ function TaskList({
           aria-label="To-do due date"
           className="rounded-xl border-2 border-border bg-background/60 px-3 py-1.5 text-sm"
         />
-        <Button type="submit" size="sm" className="bg-gradient-lumin text-primary-foreground">Add</Button>
+        <Button type="submit" size="sm" className="bg-gradient-lumin text-primary-foreground">
+          Add
+        </Button>
       </form>
     </div>
   );
