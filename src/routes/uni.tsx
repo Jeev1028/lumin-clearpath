@@ -343,7 +343,8 @@ function UniPage() {
               re-checked against a second page where we could. "Checked twice" means two official
               pages agree. "Checked once" means we found it on one page. Tuition is for Canadian
               students for 2026/27, and what it includes differs by university, so read the note
-              under each figure.
+              under each figure. Waterloo information is the property of the University of
+              Waterloo (uwaterloo.ca); every program links to its own official page.
             </footer>
           </>
         )}
