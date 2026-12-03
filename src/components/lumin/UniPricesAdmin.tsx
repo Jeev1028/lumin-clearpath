@@ -8,6 +8,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { uniDb } from "@/lib/uni-db";
 import type { PriceCandidate } from "@/lib/uni-price-candidates";
 
+const money = (n: number) =>
+  "$" + n.toLocaleString("en-CA", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
 type Prog = {
   id: number;
   title: string;
@@ -99,7 +102,7 @@ function Row({ p, onPublished }: { p: Prog; onPublished: () => void }) {
             {p.universities.name}: {p.title}
           </h3>
           <p className="text-sm text-muted-foreground tabular-nums">
-            Published now: {p.tuition_first_year_cad ? `$${p.tuition_first_year_cad}` : "none"}
+            Published now: {p.tuition_first_year_cad ? money(+p.tuition_first_year_cad) : "none"}
           </p>
         </div>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => void find()}>
@@ -133,7 +136,7 @@ function Row({ p, onPublished }: { p: Prog; onPublished: () => void }) {
                   className="text-left hover:text-accent"
                   onClick={() => setAmount(String(c.amount))}
                 >
-                  <b className="tabular-nums">${c.amount.toLocaleString("en-CA")}</b>{" "}
+                  <b className="tabular-nums">{money(c.amount)}</b>{" "}
                   <span className="text-muted-foreground">…{c.context}…</span>
                 </button>
               </li>
