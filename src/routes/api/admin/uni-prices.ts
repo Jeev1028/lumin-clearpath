@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { getAdminRecord, getCallerEmail } from "@/lib/admin-auth";
+import { getAdminRecord, getCallerEmail, hasCapability } from "@/lib/admin-auth";
 import { getAdminClient, requireUser } from "@/lib/api-auth";
 import { allowedUrl } from "@/lib/local-gate";
 import { htmlToText, priceCandidates } from "@/lib/uni-price-candidates";
@@ -9,13 +9,13 @@ import { htmlToText, priceCandidates } from "@/lib/uni-price-candidates";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = { from: (t: string) => any };
 
-async function requireRoot(request: Request) {
+async function requireUniAdmin(request: Request) {
   const auth = await requireUser(request);
   if (!auth) return null;
   const admin = getAdminClient();
   const email = await getCallerEmail(admin, auth.userId);
   const record = await getAdminRecord(admin, auth.userId, email);
-  return record?.is_root ? (admin as unknown as Db) : null;
+  return hasCapability(record, "can_manage_uni") ? (admin as unknown as Db) : null;
 }
 
 async function fetchAllowed(raw: string): Promise<string | null> {
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/api/admin/uni-prices")({
     handlers: {
       // Suggestions for one program: dollar amounts found on its own source pages. Changes nothing.
       GET: async ({ request }) => {
-        const db = await requireRoot(request);
+        const db = await requireUniAdmin(request);
         if (!db) return new Response("Forbidden", { status: 403 });
         const id = Number(new URL(request.url).searchParams.get("programId"));
         if (!Number.isInteger(id)) return new Response("Bad programId", { status: 400 });
@@ -75,7 +75,7 @@ export const Route = createFileRoute("/api/admin/uni-prices")({
 
       // Publish a figure the admin has checked.
       POST: async ({ request }) => {
-        const db = await requireRoot(request);
+        const db = await requireUniAdmin(request);
         if (!db) return new Response("Forbidden", { status: 403 });
         const b = (await request.json().catch(() => null)) as {
           programId?: number;

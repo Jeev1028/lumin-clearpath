@@ -55,6 +55,7 @@ const CAPABILITY_LABELS: Record<AdminCapability, string> = {
   can_manage_notices: "Manage notices",
   can_send_email: "Send email",
   can_manage_groups: "Manage groups",
+  can_manage_uni: "Manage Lumin UNI data",
 };
 const CAPABILITY_KEYS = Object.keys(CAPABILITY_LABELS) as AdminCapability[];
 
@@ -65,6 +66,7 @@ function emptyCapabilities() {
     can_manage_notices: false,
     can_send_email: false,
     can_manage_groups: false,
+    can_manage_uni: false,
   };
 }
 
@@ -477,7 +479,7 @@ function AdminPage() {
     admin.can_view_grades && "grades",
     admin.can_manage_notices && "notices",
     admin.can_send_email && "email",
-    admin.is_root && "uni-prices",
+    (admin.is_root || admin.can_manage_uni) && "uni-prices",
   ].filter(Boolean) as string[];
 
   return (
@@ -510,7 +512,7 @@ function AdminPage() {
               {admin.can_view_grades && <TabsTrigger value="grades">Grades</TabsTrigger>}
               {admin.can_manage_notices && <TabsTrigger value="notices">Notices</TabsTrigger>}
               {admin.can_send_email && <TabsTrigger value="email">Email</TabsTrigger>}
-              {admin.is_root && <TabsTrigger value="uni-prices">Uni prices</TabsTrigger>}
+              {(admin.is_root || admin.can_manage_uni) && <TabsTrigger value="uni-prices">Uni prices</TabsTrigger>}
             </TabsList>
 
             {admin.can_view_users && (
@@ -650,6 +652,7 @@ function AdminPage() {
                                           can_manage_notices: a.can_manage_notices,
                                           can_send_email: a.can_send_email,
                                           can_manage_groups: a.can_manage_groups,
+                                          can_manage_uni: a.can_manage_uni,
                                           [key]: Boolean(checked),
                                         })
                                       }
@@ -786,7 +789,7 @@ function AdminPage() {
               </TabsContent>
             )}
 
-            {admin.is_root && (
+            {(admin.is_root || admin.can_manage_uni) && (
               <TabsContent value="uni-prices">
                 <UniPricesAdmin />
               </TabsContent>

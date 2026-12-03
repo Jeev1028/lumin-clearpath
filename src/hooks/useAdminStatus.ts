@@ -11,6 +11,7 @@ export type AdminRecord = {
   can_manage_notices: boolean;
   can_send_email: boolean;
   can_manage_groups: boolean;
+  can_manage_uni: boolean;
 };
 
 export function useAdminStatus() {

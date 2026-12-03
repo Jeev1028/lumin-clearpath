@@ -8,6 +8,8 @@ const CAPABILITIES: AdminCapability[] = [
   "can_view_grades",
   "can_manage_notices",
   "can_send_email",
+  "can_manage_groups",
+  "can_manage_uni",
 ];
 
 function normalizeCapabilities(input: unknown): Record<AdminCapability, boolean> {

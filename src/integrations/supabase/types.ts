@@ -97,6 +97,7 @@ export type Database = {
       admins: {
         Row: {
           can_manage_groups: boolean
+          can_manage_uni: boolean
           can_manage_notices: boolean
           can_send_email: boolean
           can_view_grades: boolean
@@ -109,6 +110,7 @@ export type Database = {
         }
         Insert: {
           can_manage_groups?: boolean
+          can_manage_uni?: boolean
           can_manage_notices?: boolean
           can_send_email?: boolean
           can_view_grades?: boolean
@@ -121,6 +123,7 @@ export type Database = {
         }
         Update: {
           can_manage_groups?: boolean
+          can_manage_uni?: boolean
           can_manage_notices?: boolean
           can_send_email?: boolean
           can_view_grades?: boolean

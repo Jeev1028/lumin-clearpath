@@ -13,7 +13,8 @@ export type AdminCapability =
   | "can_view_grades"
   | "can_manage_notices"
   | "can_send_email"
-  | "can_manage_groups";
+  | "can_manage_groups"
+  | "can_manage_uni";
 
 function isRootEmail(email: string | null | undefined): boolean {
   return (email ?? "").trim().toLowerCase() === ROOT_ADMIN_EMAIL;
@@ -44,6 +45,7 @@ export async function getAdminRecord(
         can_manage_notices: true,
         can_send_email: true,
         can_manage_groups: true,
+        can_manage_uni: true,
       })
       .select()
       .single();
