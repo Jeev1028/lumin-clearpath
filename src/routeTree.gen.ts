@@ -45,6 +45,7 @@ import { Route as FlashcardsIndexRouteImport } from './routes/flashcards.index'
 import { Route as FlashcardsDeckIdRouteImport } from './routes/flashcards.$deckId'
 import { Route as UniAboutRouteImport } from './routes/uni_.about'
 import { Route as UniCompareRouteImport } from './routes/uni_.compare'
+import { Route as UniHowItWorksRouteImport } from './routes/uni_.how-it-works'
 import { Route as UniSavedRouteImport } from './routes/uni_.saved'
 import { Route as ApiAdaptiveLevelCheckRouteImport } from './routes/api/adaptive/level-check'
 import { Route as ApiAdaptivePracticeRouteImport } from './routes/api/adaptive/practice'
@@ -256,6 +257,11 @@ const UniCompareRoute = UniCompareRouteImport.update({
   path: '/uni/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UniHowItWorksRoute = UniHowItWorksRouteImport.update({
+  id: '/uni_/how-it-works',
+  path: '/uni/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UniSavedRoute = UniSavedRouteImport.update({
   id: '/uni_/saved',
   path: '/uni/saved',
@@ -452,6 +458,7 @@ export interface FileRoutesByFullPath {
   '/flashcards/$deckId': typeof FlashcardsDeckIdRoute
   '/uni/about': typeof UniAboutRoute
   '/uni/compare': typeof UniCompareRoute
+  '/uni/how-it-works': typeof UniHowItWorksRoute
   '/uni/saved': typeof UniSavedRoute
   '/chat/': typeof ChatIndexRoute
   '/flashcards/': typeof FlashcardsIndexRoute
@@ -520,6 +527,7 @@ export interface FileRoutesByTo {
   '/flashcards/$deckId': typeof FlashcardsDeckIdRoute
   '/uni/about': typeof UniAboutRoute
   '/uni/compare': typeof UniCompareRoute
+  '/uni/how-it-works': typeof UniHowItWorksRoute
   '/uni/saved': typeof UniSavedRoute
   '/chat': typeof ChatIndexRoute
   '/flashcards': typeof FlashcardsIndexRoute
@@ -589,6 +597,7 @@ export interface FileRoutesById {
   '/flashcards/$deckId': typeof FlashcardsDeckIdRoute
   '/uni_/about': typeof UniAboutRoute
   '/uni_/compare': typeof UniCompareRoute
+  '/uni_/how-it-works': typeof UniHowItWorksRoute
   '/uni_/saved': typeof UniSavedRoute
   '/chat/': typeof ChatIndexRoute
   '/flashcards/': typeof FlashcardsIndexRoute
@@ -659,6 +668,7 @@ export interface FileRouteTypes {
     | '/flashcards/$deckId'
     | '/uni/about'
     | '/uni/compare'
+    | '/uni/how-it-works'
     | '/uni/saved'
     | '/chat/'
     | '/flashcards/'
@@ -727,6 +737,7 @@ export interface FileRouteTypes {
     | '/flashcards/$deckId'
     | '/uni/about'
     | '/uni/compare'
+    | '/uni/how-it-works'
     | '/uni/saved'
     | '/chat'
     | '/flashcards'
@@ -795,6 +806,7 @@ export interface FileRouteTypes {
     | '/flashcards/$deckId'
     | '/uni_/about'
     | '/uni_/compare'
+    | '/uni_/how-it-works'
     | '/uni_/saved'
     | '/chat/'
     | '/flashcards/'
@@ -864,6 +876,7 @@ export interface RootRouteChildren {
   FlashcardsDeckIdRoute: typeof FlashcardsDeckIdRoute
   UniAboutRoute: typeof UniAboutRoute
   UniCompareRoute: typeof UniCompareRoute
+  UniHowItWorksRoute: typeof UniHowItWorksRoute
   UniSavedRoute: typeof UniSavedRoute
   ChatIndexRoute: typeof ChatIndexRoute
   FlashcardsIndexRoute: typeof FlashcardsIndexRoute
@@ -1151,6 +1164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UniCompareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/uni_/how-it-works': {
+      id: '/uni_/how-it-works'
+      path: '/uni/how-it-works'
+      fullPath: '/uni/how-it-works'
+      preLoaderRoute: typeof UniHowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/uni_/saved': {
       id: '/uni_/saved'
       path: '/uni/saved'
@@ -1411,6 +1431,7 @@ const rootRouteChildren: RootRouteChildren = {
   FlashcardsDeckIdRoute: FlashcardsDeckIdRoute,
   UniAboutRoute: UniAboutRoute,
   UniCompareRoute: UniCompareRoute,
+  UniHowItWorksRoute: UniHowItWorksRoute,
   UniSavedRoute: UniSavedRoute,
   ChatIndexRoute: ChatIndexRoute,
   FlashcardsIndexRoute: FlashcardsIndexRoute,

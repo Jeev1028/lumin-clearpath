@@ -101,6 +101,7 @@ export function UniShell({ children }: { children: ReactNode }) {
     { to: "/uni", label: session ? "Dashboard" : "Overview", exact: true },
     { to: "/uni/compare", label: "Compare", exact: false },
     ...(session ? [{ to: "/uni/saved", label: "My applications", exact: false }] : []),
+    { to: "/uni/how-it-works", label: "How it works", exact: false },
     { to: "/uni/about", label: "About", exact: false },
   ] as const;
 
