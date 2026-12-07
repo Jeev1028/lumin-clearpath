@@ -48,6 +48,7 @@ function SavedPage() {
   }, [loading, user, navigate]);
 
   const { data, isLoading, isError, refetch } = useQuery({
+    retry: 2,
     queryKey: ["uni-apps", user?.id],
     enabled: !!user,
     queryFn: async () => {
