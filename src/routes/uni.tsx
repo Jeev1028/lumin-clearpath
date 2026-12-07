@@ -11,6 +11,7 @@ const DESC =
 
 export const Route = createFileRoute("/uni")({
   head: () => ({
+    links: [{ rel: "icon", href: "/uni-favicon.svg", type: "image/svg+xml" }],
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },

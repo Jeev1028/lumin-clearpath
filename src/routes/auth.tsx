@@ -35,6 +35,7 @@ const NativeAuth = registerPlugin<NativeAuthPlugin>("NativeAuth");
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
+    links: [{ rel: "icon", href: "/uni-favicon.svg", type: "image/svg+xml" }],
     meta: [
       { title: "Sign in — Lumin AI" },
       {
