@@ -207,7 +207,7 @@ function UniPage() {
                         ) : (
                           <div
                             className={cn(
-                              "absolute top-3 h-6",
+                              "absolute top-3 z-[6] h-6",
                               inside ? "bg-accent" : "bg-muted-foreground/30",
                               p.avg_open_ended
                                 ? "rounded-l-full [mask-image:linear-gradient(90deg,#000_55%,transparent)]"
@@ -228,7 +228,7 @@ function UniPage() {
                           </span>
                         )}
                         <div
-                          className="absolute top-0 bottom-0 z-20 border-l-[3px] border-primary"
+                          className="absolute top-0 bottom-0 z-[5] border-l-2 border-primary"
                           style={{ left: `${pct(avg)}%` }}
                         />
                       </div>

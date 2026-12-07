@@ -182,7 +182,7 @@ export function UniDashboard() {
             </p>
             <Link
               to="/uni/compare"
-              className="mt-5 inline-block rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:opacity-90"
+              className="mt-5 inline-block rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-foreground hover:opacity-90"
             >
               Compare programs
             </Link>
@@ -213,11 +213,11 @@ export function UniDashboard() {
                     No dated deadlines or to-dos.
                   </p>
                 ) : (
-                  <ul className="mt-3 space-y-2 text-sm">
+                  <ul className="mt-3 divide-y divide-border text-sm">
                     {next.map((n) => {
                       const u = urgency(n.date);
                       return (
-                        <li key={n.key} className="flex flex-wrap items-center gap-2">
+                        <li key={n.key} className="flex flex-wrap items-center gap-2 py-2.5">
                           <span
                             className={cn(
                               "rounded-full px-2.5 py-0.5 text-xs font-semibold",
@@ -241,9 +241,9 @@ export function UniDashboard() {
                 <h2 id="stage-h" className="font-display text-lg font-semibold">
                   Where each program stands
                 </h2>
-                <ul className="mt-3 space-y-2 text-sm">
+                <ul className="mt-3 divide-y divide-border text-sm">
                   {list.map((a) => (
-                    <li key={a.id} className="flex items-baseline justify-between gap-3">
+                    <li key={a.id} className="flex items-baseline justify-between gap-3 py-2.5">
                       <span>
                         {a.programs.universities.name}: {a.programs.title}
                       </span>

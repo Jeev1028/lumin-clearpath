@@ -18,7 +18,7 @@ export function UniShell({ children }: { children: ReactNode }) {
   return (
     <div className="uni-theme min-h-screen">
       <header className="safe-top sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-6 py-3">
           <Link to="/uni" className="font-display text-2xl font-semibold tracking-tight">
             Lumin UNI
           </Link>
@@ -43,7 +43,7 @@ export function UniShell({ children }: { children: ReactNode }) {
               to={session ? "/home" : "/"}
               className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
-              ← Lumin ClearPath
+              ← <span className="hidden sm:inline">Lumin </span>ClearPath
             </Link>
             {session ? (
               <button
@@ -57,9 +57,9 @@ export function UniShell({ children }: { children: ReactNode }) {
               <Link
                 to="/auth"
                 onClick={() => setAfterLogin("/uni")}
-                className="rounded-md bg-primary px-3.5 py-1.5 font-medium text-primary-foreground hover:opacity-90"
+                className="rounded-md bg-accent px-3.5 py-1.5 font-medium text-accent-foreground hover:opacity-90"
               >
-                Sign in or sign up
+                Sign in<span className="hidden sm:inline"> or sign up</span>
               </Link>
             )}
           </div>

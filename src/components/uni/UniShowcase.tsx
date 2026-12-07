@@ -32,7 +32,7 @@ export function UniShowcase() {
               <Link
                 to="/auth"
                 onClick={() => setAfterLogin("/uni")}
-                className="rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:opacity-90"
+                className="rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-foreground hover:opacity-90"
               >
                 Sign in or sign up
               </Link>
