@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { UniBand, UniError, UniShell, useUniTour } from "@/components/uni/UniShell";
+import { LuminWordmark } from "@/components/lumin/LuminMark";
 
 const TITLE = "About — Lumin UNI";
 const DESC =
@@ -43,6 +44,7 @@ function UniAbout() {
   return (
     <UniShell>
       <UniBand>
+        <div className="mb-6 flex items-center gap-3 opacity-90"><LuminWordmark className="[&_.font-display]:text-sm [&_.text-xs]:hidden" /></div>
         <h1 className="font-display text-4xl font-medium sm:text-5xl">About Lumin UNI</h1>
         <p className="mt-3 max-w-2xl text-primary-foreground/75">
           Compare programs, then keep every deadline in one place.

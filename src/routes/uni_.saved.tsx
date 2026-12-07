@@ -42,6 +42,7 @@ function SavedPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { user, loading } = useAuth();
+  const [removing, setRemoving] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) void navigate({ to: "/auth" });
@@ -72,7 +73,6 @@ function SavedPage() {
 
   if (loading || !user) return null;
   const apps = data ?? [];
-  const [removing, setRemoving] = useState<string | null>(null);
   const remove = async (id: string) => {
     setRemoving(id);
     await uniDb.from("uni_applications").delete().eq("id", id).then(done);
@@ -87,17 +87,14 @@ function SavedPage() {
 
   return (
     <UniShell>
-      <UniBand>
-        <h1 className="font-display text-4xl font-medium sm:text-5xl">My applications</h1>
-        <p className="mt-3 max-w-2xl text-primary-foreground/75">
-          Track each program from interested to decision, and add your own to-dos like a
-          supplemental essay or a reference letter.{" "}
-          <Link to="/uni/compare" className="text-[var(--accent)] underline underline-offset-4">
-            Find programs to save
-          </Link>
-        </p>
-      </UniBand>
-      <main id="main-content" className="mx-auto max-w-5xl px-6 pt-8 pb-20">
+      <div className="border-b border-border bg-card/70">
+        <div className="mx-auto max-w-6xl px-6 py-6">
+          <p className="text-xs font-semibold tracking-[0.16em] text-accent uppercase">Workspace / Applications</p>
+          <h1 className="mt-1 font-display text-3xl font-medium">My applications</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Keep every program, deadline and next action in one place.</p>
+        </div>
+      </div>
+      <main id="main-content" className="mx-auto max-w-6xl px-6 pt-8 pb-20">
         {urgent.length > 0 && (
           <section
             aria-label="Deadline reminders"

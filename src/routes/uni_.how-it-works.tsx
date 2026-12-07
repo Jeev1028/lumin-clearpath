@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { UniBand, UniError, UniShell } from "@/components/uni/UniShell";
+import { LuminWordmark } from "@/components/lumin/LuminMark";
 
 const TITLE = "How it works — Lumin UNI";
 const DESC =
@@ -93,6 +94,7 @@ function HowItWorks() {
   return (
     <UniShell>
       <UniBand>
+        <div className="mb-6 flex items-center gap-3 opacity-90"><LuminWordmark className="[&_.font-display]:text-sm [&_.text-xs]:hidden" /></div>
         <h1 className="font-display text-4xl font-medium sm:text-5xl">How Lumin UNI works</h1>
         <p className="mt-3 max-w-2xl text-primary-foreground/75">
           Where the facts come from, how they are checked, and how to use them.

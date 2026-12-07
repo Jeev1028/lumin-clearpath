@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { LuminBookMark } from "@/components/lumin/LuminMark";
 import {
   Dialog,
   DialogContent,
