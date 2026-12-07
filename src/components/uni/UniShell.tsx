@@ -1,85 +1,186 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { setAfterLogin } from "@/lib/after-login";
 
-// Lumin UNI's own frame: its own header and nav, a way back to ClearPath, and the .uni-theme look
+const TOUR_KEY = "lumin-uni-tour-seen";
+const STEPS = [
+  [
+    "Compare",
+    "Type your average to see it against each university's published range. Every fact links to its source.",
+  ],
+  ["Save", "Sign in to save programs. Set each one's stage from interested to decision."],
+  [
+    "Track",
+    "Add your own to-dos, like an essay or a reference letter, and see what is due next on your dashboard.",
+  ],
+  [
+    "Check the source",
+    "Facts can be out of date or wrong. Confirm on the university's page before you apply.",
+  ],
+] as const;
+
+const TourContext = createContext<{ open: () => void }>({ open: () => {} });
+export const useUniTour = () => useContext(TourContext);
+
+// First visit only: four short steps. Reopen anytime from "Guide" in the menu.
+function UniTour({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (isOpen) setStep(0);
+  }, [isOpen]);
+  const last = step === STEPS.length - 1;
+  return (
+    <Dialog open={isOpen} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="uni-theme max-w-md border-border bg-card text-foreground">
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl font-medium">{STEPS[step]![0]}</DialogTitle>
+          <DialogDescription>{STEPS[step]![1]}</DialogDescription>
+        </DialogHeader>
+        <div className="flex items-center gap-1.5" aria-hidden>
+          {STEPS.map((_, i) => (
+            <span
+              key={i}
+              className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-accent" : "bg-muted"}`}
+            />
+          ))}
+        </div>
+        <DialogFooter className="flex-row items-center justify-between sm:justify-between">
+          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+            Skip
+          </Button>
+          <div className="flex gap-2">
+            {step > 0 && (
+              <Button type="button" variant="outline" size="sm" onClick={() => setStep(step - 1)}>
+                Back
+              </Button>
+            )}
+            <Button type="button" size="sm" onClick={() => (last ? onClose() : setStep(step + 1))}>
+              {last ? "Done" : "Next"}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Lumin UNI's own frame: a wordmark row and one rounded menu strip, like ClearPath's, in the .uni-theme look
 // (colours and type are defined in one place, styles.css).
 export function UniShell({ children }: { children: ReactNode }) {
   const { session } = useAuth();
+  const [tourOpen, setTourOpen] = useState(false);
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(TOUR_KEY)) setTourOpen(true);
+    } catch {
+      // private mode: skip the first-visit guide
+    }
+  }, []);
+  const closeTour = () => {
+    setTourOpen(false);
+    try {
+      localStorage.setItem(TOUR_KEY, "1");
+    } catch {
+      // ignore
+    }
+  };
   const nav = [
     { to: "/uni", label: session ? "Dashboard" : "Overview", exact: true },
     { to: "/uni/compare", label: "Compare", exact: false },
     ...(session ? [{ to: "/uni/saved", label: "My applications", exact: false }] : []),
+    { to: "/uni/about", label: "About", exact: false },
   ] as const;
 
   return (
-    <div className="uni-theme min-h-screen">
-      <header className="safe-top sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-6 py-3">
-          <Link
-            to="/uni"
-            className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-tight"
-          >
-            <UniMark />
-            Lumin UNI
-          </Link>
-          <nav
-            aria-label="Lumin UNI"
-            className="scroll-x-contain order-last flex w-full items-center gap-1 sm:order-none sm:w-auto"
-          >
-            {nav.map((l) => (
+    <TourContext.Provider value={{ open: () => setTourOpen(true) }}>
+      <div className="uni-theme min-h-screen">
+        <header className="safe-top sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
+          <div className="mx-auto max-w-5xl px-6 py-3">
+            <div className="flex items-center justify-between gap-3">
               <Link
-                key={l.to}
-                to={l.to}
-                activeOptions={{ exact: l.exact }}
-                className="shrink-0 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-                activeProps={{ className: "bg-secondary text-foreground" }}
+                to="/uni"
+                className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-tight"
               >
-                {l.label}
+                <UniMark />
+                Lumin UNI
               </Link>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-3 text-sm">
-            <Link
-              to={session ? "/home" : "/"}
-              className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              <div className="flex items-center gap-3 text-sm">
+                <Link
+                  to={session ? "/home" : "/"}
+                  className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  ← <span className="hidden sm:inline">Lumin </span>ClearPath
+                </Link>
+                {session ? (
+                  <button
+                    type="button"
+                    onClick={() => void supabase.auth.signOut()}
+                    className="rounded-full border border-border px-3.5 py-1.5 font-medium transition-colors hover:bg-secondary"
+                  >
+                    Sign out
+                  </button>
+                ) : (
+                  <Link
+                    to="/auth"
+                    onClick={() => setAfterLogin("/uni")}
+                    className="rounded-full border border-border px-3.5 py-1.5 font-medium transition-colors hover:bg-secondary"
+                  >
+                    Sign in<span className="hidden sm:inline"> or sign up</span>
+                  </Link>
+                )}
+              </div>
+            </div>
+            <nav
+              aria-label="Lumin UNI"
+              className="scroll-x-contain mt-3 flex items-center gap-1 rounded-full border border-border bg-card p-1"
             >
-              ← <span className="hidden sm:inline">Lumin </span>ClearPath
-            </Link>
-            {session ? (
+              {nav.map((l) => (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  activeOptions={{ exact: l.exact }}
+                  className="shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  activeProps={{ className: "bg-secondary text-foreground" }}
+                >
+                  {l.label}
+                </Link>
+              ))}
               <button
                 type="button"
-                onClick={() => void supabase.auth.signOut()}
-                className="rounded-md border border-border px-3 py-1.5 font-medium hover:bg-secondary"
+                onClick={() => setTourOpen(true)}
+                className="shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                Sign out
+                Guide
               </button>
-            ) : (
-              <Link
-                to="/auth"
-                onClick={() => setAfterLogin("/uni")}
-                className="rounded-md border border-border px-3.5 py-1.5 font-medium transition-colors hover:bg-secondary"
-              >
-                Sign in<span className="hidden sm:inline"> or sign up</span>
-              </Link>
-            )}
+            </nav>
           </div>
-        </div>
-      </header>
-      {children}
-      <footer className="border-t border-border">
-        <p className="mx-auto max-w-5xl px-6 py-6 text-sm text-muted-foreground">
-          Lumin UNI is a student project and is not affiliated with any university. It is part of{" "}
-          <Link to="/" className="underline underline-offset-4">
-            Lumin ClearPath
-          </Link>
-          , and uses the same account.
-        </p>
-      </footer>
-    </div>
+        </header>
+        {children}
+        <footer className="border-t border-border">
+          <p className="mx-auto max-w-5xl px-6 py-6 text-sm text-muted-foreground">
+            Lumin UNI is a student project and is not affiliated with any university. It is part of{" "}
+            <Link to="/" className="underline underline-offset-4">
+              Lumin ClearPath
+            </Link>
+            , and uses the same account.
+          </p>
+        </footer>
+        <UniTour isOpen={tourOpen} onClose={closeTour} />
+      </div>
+    </TourContext.Provider>
   );
 }
 
