@@ -73,6 +73,7 @@ export function UniDashboard() {
 
   const apps = useQuery({
     queryKey: ["uni-dash-apps", user?.id],
+    retry: 2,
     enabled: !!user,
     queryFn: async () => {
       const { data, error } = await uniDb
@@ -170,9 +171,20 @@ export function UniDashboard() {
         </p>
       </UniBand>
       <main id="main-content" className="mx-auto max-w-5xl px-6 pt-8 pb-20">
-        {apps.isLoading && <p className="text-muted-foreground">Loading…</p>}
+        {apps.isLoading && (
+          <div className="grid grid-cols-2 gap-3" role="status" aria-label="Loading your workspace">
+            {[1, 2, 3, 4].map((n) => <div key={n} className="h-24 animate-pulse rounded-xl border border-border bg-card" />)}
+          </div>
+        )}
         {apps.isError && (
-          <p className="text-destructive">Could not load your dashboard. Reload the page.</p>
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6">
+            <h2 className="font-display text-xl font-semibold">Your workspace could not load</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Your saved programs are safe. Try again or open the comparison while we reconnect.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" onClick={() => void apps.refetch()} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Try again</button>
+              <Link to="/uni/compare" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold">Compare programs</Link>
+            </div>
+          </div>
         )}
 
         {apps.isSuccess && list.length === 0 && (
@@ -193,11 +205,21 @@ export function UniDashboard() {
 
         {list.length > 0 && (
           <>
-            <dl className="grid grid-cols-2 divide-border rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x">
+            {next[0] && (
+              <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent/30 bg-accent/10 p-5 shadow-panel" aria-labelledby="focus-h">
+                <div>
+                  <p className="text-xs font-semibold tracking-[0.16em] text-accent-ink uppercase">Your next step</p>
+                  <h2 id="focus-h" className="mt-1 font-display text-xl font-semibold">{next[0].label}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{next[0].date}, {when(urgency(next[0].date).days)}</p>
+                </div>
+                <Link to="/uni/saved" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Open applications</Link>
+              </section>
+            )}
+            <dl className="grid grid-cols-2 divide-border rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x shadow-panel">
               {stats.map(([k, v]) => (
                 <div key={k} className="p-5">
                   <dt className="text-sm text-muted-foreground">{k}</dt>
-                  <dd className="mt-1 font-display text-4xl font-medium tabular-nums">{v}</dd>
+                  <dd className="mt-1 font-display text-5xl font-medium tabular-nums">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -205,7 +227,7 @@ export function UniDashboard() {
             <div className="mt-6 grid gap-6 lg:grid-cols-2">
               <section
                 aria-labelledby="next-h"
-                className="rounded-2xl border border-border/70 bg-card/70 p-5"
+                className="rounded-2xl border border-border/70 bg-card/70 p-6 shadow-panel"
               >
                 <h2 id="next-h" className="font-display text-lg font-semibold">
                   Due next
@@ -238,7 +260,7 @@ export function UniDashboard() {
 
               <section
                 aria-labelledby="stage-h"
-                className="rounded-2xl border border-border/70 bg-card/70 p-5"
+                className="rounded-2xl border border-border/70 bg-card/70 p-6 shadow-panel"
               >
                 <h2 id="stage-h" className="font-display text-lg font-semibold">
                   Where each program stands
@@ -260,7 +282,7 @@ export function UniDashboard() {
 
             <section
               aria-labelledby="chg-h"
-              className="mt-6 rounded-2xl border border-border/70 bg-card/70 p-5"
+              className="mt-6 rounded-2xl border border-border/70 bg-card/70 p-6 shadow-panel"
             >
               <h2 id="chg-h" className="font-display text-lg font-semibold">
                 What changed on your programs

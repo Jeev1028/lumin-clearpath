@@ -95,6 +95,12 @@ export function AccountMenu() {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="cursor-pointer gap-2">
+          <Link to="/uni">
+            <GraduationCap className="h-4 w-4" aria-hidden />
+            Lumin UNI
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="cursor-pointer gap-2">
           <Link to="/knowledge">
             <Compass className="h-4 w-4" aria-hidden />
             Knowledge Graph

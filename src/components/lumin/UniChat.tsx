@@ -22,8 +22,8 @@ export function UniChat({ average }: { average: number }) {
 
   const suggestions = [
     `Which programs fit a ${average}% average?`,
+    "What should I work on next?",
     "What is the cheapest option in Ontario?",
-    "Why does UBC show no average?",
     "Which facts are least certain?",
   ];
 
@@ -129,8 +129,7 @@ export function UniChat({ average }: { average: number }) {
         </Button>
       </div>
       <p className="mt-3 text-[11px] text-muted-foreground">
-        Generative AI can make mistakes. Confirm every fact on the university's own page. For study
-        help, sign in and use the full Lumin AI tutor.
+        Generative AI can make mistakes. Confirm every fact on the university's own page. Lumin AI can explain your UNI options here; the full tutor lives in ClearPath.
       </p>
     </div>
   );
