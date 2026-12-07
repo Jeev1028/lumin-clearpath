@@ -61,7 +61,7 @@ export function UniShell({ children }: { children: ReactNode }) {
               <Link
                 to="/auth"
                 onClick={() => setAfterLogin("/uni")}
-                className="rounded-md bg-accent px-3.5 py-1.5 font-medium text-accent-foreground hover:opacity-90"
+                className="rounded-md border border-border px-3.5 py-1.5 font-medium transition-colors hover:bg-secondary"
               >
                 Sign in<span className="hidden sm:inline"> or sign up</span>
               </Link>

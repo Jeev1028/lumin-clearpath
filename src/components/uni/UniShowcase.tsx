@@ -136,38 +136,59 @@ export function UniShowcase() {
       </section>
 
       <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
-        <section aria-label="What you can do" className="grid gap-8 pt-14 sm:grid-cols-3">
+        <section aria-label="What you can do" className="grid gap-10 pt-14 sm:grid-cols-3 sm:gap-8">
           {[
             [
               "Compare",
               "Type your average and see it against each university's published range. Filter by province and tuition, and ask the guide a question about the programs.",
+              <div key="v" className="relative h-2.5 rounded-full bg-muted">
+                <div className="absolute inset-y-0 left-[44%] w-[26%] rounded-full bg-accent" />
+                <div className="absolute -top-1.5 -bottom-1.5 left-[58%] w-0.5 bg-primary" />
+              </div>,
             ],
             [
               "Track",
               "Save a program, set its stage from interested to decision, and add your own to-dos like a supplemental essay or a reference letter.",
+              <div key="v" className="flex items-center gap-1.5" aria-hidden>
+                {[1, 1, 1, 0, 0].map((on, i) => (
+                  <span
+                    key={i}
+                    className={"h-2.5 flex-1 rounded-full " + (on ? "bg-accent" : "bg-muted")}
+                  />
+                ))}
+              </div>,
             ],
             [
               "Stay current",
               "Your dashboard lists what is due next. When a saved program's tuition, deadline, courses or average changes, it shows up there.",
+              <div
+                key="v"
+                className="flex items-center gap-2 text-xs text-muted-foreground"
+                aria-hidden
+              >
+                <span className="size-2 rounded-full bg-accent" />
+                Tuition changed vs last check
+              </div>,
             ],
-          ].map(([h, t]) => (
-            <div key={h}>
-              <h2 className="font-display text-xl font-medium">{h}</h2>
+          ].map(([h, t, v]) => (
+            <div key={h as string} className="border-t border-border pt-5">
+              <div className="h-4">{v}</div>
+              <h2 className="mt-5 font-display text-xl font-medium">{h}</h2>
               <p className="mt-2 text-muted-foreground">{t}</p>
             </div>
           ))}
         </section>
 
-        <section className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-accent px-8 py-8 text-accent-foreground">
+        <section className="mt-16 flex flex-wrap items-center justify-between gap-4 border-y border-border py-8">
           <div>
             <h2 className="font-display text-2xl font-medium">Start with your own average</h2>
-            <p className="mt-1 max-w-md text-accent-foreground/80">
+            <p className="mt-1 max-w-md text-muted-foreground">
               Try the comparison without an account. Sign up when you want to save a program.
             </p>
           </div>
           <Link
             to="/uni/compare"
-            className="rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:opacity-90"
+            className="rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground transition-colors hover:opacity-90"
           >
             Try the comparison
           </Link>
