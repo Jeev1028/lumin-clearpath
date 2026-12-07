@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { UniError, UniShell } from "@/components/uni/UniShell";
+import { UniBand, UniError, UniShell } from "@/components/uni/UniShell";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { STAGES, type StageId, uniDb, urgency, URGENCY_TONE } from "@/lib/uni-db";
@@ -80,18 +80,17 @@ function SavedPage() {
 
   return (
     <UniShell>
-      <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
-        <section className="pt-10 pb-4">
-          <h1 className="font-display text-4xl font-semibold sm:text-5xl">My applications</h1>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            Track each program from interested to decision, and add your own to-dos like a
-            supplemental essay or a reference letter.{" "}
-            <Link to="/uni/compare" className="text-accent underline underline-offset-4">
-              Find programs to save
-            </Link>
-          </p>
-        </section>
-
+      <UniBand>
+        <h1 className="font-display text-4xl font-medium sm:text-5xl">My applications</h1>
+        <p className="mt-3 max-w-2xl text-primary-foreground/75">
+          Track each program from interested to decision, and add your own to-dos like a
+          supplemental essay or a reference letter.{" "}
+          <Link to="/uni/compare" className="text-[var(--accent)] underline underline-offset-4">
+            Find programs to save
+          </Link>
+        </p>
+      </UniBand>
+      <main id="main-content" className="mx-auto max-w-5xl px-6 pt-8 pb-20">
         {urgent.length > 0 && (
           <section
             aria-label="Deadline reminders"

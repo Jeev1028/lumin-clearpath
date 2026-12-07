@@ -674,26 +674,27 @@ html[data-hide-boot-cover="true"] #native-boot-cover {
 
 /* Lumin UNI is its own product, so it has its own look. Every colour and typeface for it lives in this
    one block (the rest of the app reads these same variables), so changing the brand means editing here.
-   Ink-on-paper neutrals, one teal accent, serif headings. */
+   Warm paper, deep navy ink, one lamp-amber accent, serif headings. */
 .uni-theme {
-  --background: oklch(0.975 0.004 230);
-  --foreground: oklch(0.22 0.03 255);
-  --card: oklch(0.995 0.002 230);
-  --card-foreground: oklch(0.22 0.03 255);
-  --popover: oklch(0.995 0.002 230);
-  --popover-foreground: oklch(0.22 0.03 255);
-  --primary: oklch(0.25 0.04 255);
-  --primary-foreground: oklch(0.985 0.003 230);
-  --secondary: oklch(0.94 0.008 235);
-  --secondary-foreground: oklch(0.22 0.03 255);
-  --muted: oklch(0.955 0.006 232);
-  --muted-foreground: oklch(0.46 0.025 255);
-  --accent: oklch(0.47 0.1 185);
-  --accent-foreground: oklch(0.985 0.003 230);
+  --background: oklch(0.965 0.014 85);
+  --foreground: oklch(0.2 0.05 265);
+  --card: oklch(0.99 0.006 85);
+  --card-foreground: oklch(0.2 0.05 265);
+  --popover: oklch(0.99 0.006 85);
+  --popover-foreground: oklch(0.2 0.05 265);
+  --primary: oklch(0.24 0.06 265);
+  --primary-foreground: oklch(0.97 0.014 85);
+  --secondary: oklch(0.93 0.016 85);
+  --secondary-foreground: oklch(0.2 0.05 265);
+  --muted: oklch(0.945 0.015 85);
+  --muted-foreground: oklch(0.45 0.03 265);
+  --accent: oklch(0.82 0.16 78);
+  --accent-foreground: oklch(0.2 0.05 265);
+  --accent-ink: oklch(0.5 0.12 65);
   --destructive: oklch(0.5 0.19 27);
-  --border: oklch(0.89 0.008 240);
-  --input: oklch(0.89 0.008 240);
-  --ring: oklch(0.47 0.1 185);
+  --border: oklch(0.88 0.02 85);
+  --input: oklch(0.88 0.02 85);
+  --ring: oklch(0.65 0.15 70);
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   color-scheme: light;
@@ -716,3 +717,5 @@ html[data-hide-boot-cover="true"] #native-boot-cover {
 .uni-theme .border-2 { border-width: 1px; }
 .uni-theme h1, .uni-theme h2 { letter-spacing: -0.012em; text-wrap: balance; }
 .uni-theme ::selection { background: color-mix(in oklch, var(--accent) 22%, transparent); }
+.uni-theme .text-accent { color: var(--accent-ink); }
+.uni-theme .shadow-panel { box-shadow: 0 1px 0 oklch(0.2 0.05 265 / 0.06), 0 12px 32px -20px oklch(0.2 0.05 265 / 0.25); }

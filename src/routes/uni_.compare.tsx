@@ -6,7 +6,7 @@ import { uniDb } from "@/lib/uni-db";
 import { useMemo, useState } from "react";
 
 import { UniChat } from "@/components/lumin/UniChat";
-import { UniError, UniShell } from "@/components/uni/UniShell";
+import { UniBand, UniError, UniShell } from "@/components/uni/UniShell";
 import { setAfterLogin } from "@/lib/after-login";
 import { fetchPrograms, money, type Row } from "@/lib/uni-programs";
 import { cn } from "@/lib/utils";
@@ -100,21 +100,21 @@ function UniPage() {
 
   return (
     <UniShell>
+      <UniBand>
+        <h1 className="max-w-3xl font-display text-4xl leading-[1.05] font-medium sm:text-6xl">
+          Where can your average take you in computer science?
+        </h1>
+        <p className="mt-5 max-w-2xl text-lg text-primary-foreground/75">
+          Six universities in BC and Ontario, side by side: first-year tuition, degree length and
+          the admission average each one publishes. Every fact links to the page it came from.
+        </p>
+      </UniBand>
       <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
-        <section className="pt-12 pb-6">
-          <h1 className="max-w-3xl font-display text-4xl leading-[1.05] font-semibold sm:text-6xl">
-            Where can your average take you in computer science?
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-            Six universities in BC and Ontario, side by side: first-year tuition, degree length and
-            the admission average each one publishes. Every fact links to the page it came from.
-          </p>
-          <p className="mt-6 max-w-2xl rounded-xl border border-border/70 bg-card/60 px-4 py-3 text-sm">
-            <b className="font-medium">Read this first.</b> A student collected these facts from
-            each university's own website. They can be out of date or wrong, and this site is not
-            affiliated with any university. Confirm on the university's page before you apply.
-          </p>
-        </section>
+        <p className="mt-8 max-w-2xl rounded-xl border border-border bg-card px-4 py-3 text-sm">
+          <b className="font-medium">Read this first.</b> A student collected these facts from each
+          university's own website. They can be out of date or wrong, and this site is not
+          affiliated with any university. Confirm on the university's page before you apply.
+        </p>
 
         {isLoading && <p className="py-10 text-muted-foreground">Loading programs…</p>}
         {isError && (

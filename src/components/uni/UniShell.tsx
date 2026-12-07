@@ -19,7 +19,11 @@ export function UniShell({ children }: { children: ReactNode }) {
     <div className="uni-theme min-h-screen">
       <header className="safe-top sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-6 py-3">
-          <Link to="/uni" className="font-display text-2xl font-semibold tracking-tight">
+          <Link
+            to="/uni"
+            className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-tight"
+          >
+            <UniMark />
             Lumin UNI
           </Link>
           <nav
@@ -76,6 +80,27 @@ export function UniShell({ children }: { children: ReactNode }) {
         </p>
       </footer>
     </div>
+  );
+}
+
+// The mark: three published ranges stacked, the same bars the comparison draws.
+export function UniMark({ className = "h-8 w-8" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden>
+      <rect width="32" height="32" rx="8" fill="var(--primary)" />
+      <rect x="6" y="7" width="13" height="4" rx="2" fill="var(--accent)" />
+      <rect x="11" y="14" width="15" height="4" rx="2" fill="var(--accent)" />
+      <rect x="8" y="21" width="11" height="4" rx="2" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+// The dark page head every Lumin UNI page opens with.
+export function UniBand({ children }: { children: ReactNode }) {
+  return (
+    <section className="bg-primary text-primary-foreground">
+      <div className="mx-auto max-w-5xl px-6 py-12 sm:py-16">{children}</div>
+    </section>
   );
 }
 

@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { UniShell } from "@/components/uni/UniShell";
+import { UniBand, UniShell } from "@/components/uni/UniShell";
 import { useAuth } from "@/hooks/useAuth";
 import { STAGES, type StageId, uniDb, urgency, URGENCY_TONE } from "@/lib/uni-db";
 import { cn } from "@/lib/utils";
@@ -153,21 +153,20 @@ export function UniDashboard() {
 
   return (
     <UniShell>
-      <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
-        <section className="pt-10 pb-4">
-          <h1 className="font-display text-4xl font-medium sm:text-5xl">My dashboard</h1>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            Your saved programs, what is due next, and anything that changed on a program you saved.{" "}
-            <Link to="/uni/compare" className="text-accent underline underline-offset-4">
-              Compare programs
-            </Link>
-            {" · "}
-            <Link to="/uni/saved" className="text-accent underline underline-offset-4">
-              Edit applications and to-dos
-            </Link>
-          </p>
-        </section>
-
+      <UniBand>
+        <h1 className="font-display text-4xl font-medium sm:text-5xl">My dashboard</h1>
+        <p className="mt-3 max-w-2xl text-primary-foreground/75">
+          Your saved programs, what is due next, and anything that changed on a program you saved.{" "}
+          <Link to="/uni/compare" className="text-[var(--accent)] underline underline-offset-4">
+            Compare programs
+          </Link>
+          {" · "}
+          <Link to="/uni/saved" className="text-[var(--accent)] underline underline-offset-4">
+            Edit applications and to-dos
+          </Link>
+        </p>
+      </UniBand>
+      <main id="main-content" className="mx-auto max-w-5xl px-6 pt-8 pb-20">
         {apps.isLoading && <p className="text-muted-foreground">Loading…</p>}
         {apps.isError && (
           <p className="text-destructive">Could not load your dashboard. Reload the page.</p>

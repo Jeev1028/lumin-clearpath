@@ -17,51 +17,53 @@ export function UniShowcase() {
 
   return (
     <UniShell>
-      <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
-        <section className="grid items-center gap-10 pt-14 pb-12 lg:grid-cols-[1fr_1.15fr]">
+      <section className="bg-primary text-primary-foreground">
+        <div className="mx-auto grid max-w-5xl items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <h1 className="font-display text-4xl leading-[1.08] font-medium sm:text-5xl">
+            <h1 className="font-display text-4xl leading-[1.06] font-medium sm:text-5xl">
               Compare computer science at six BC and Ontario universities
             </h1>
-            <p className="mt-5 max-w-md text-lg text-muted-foreground">
+            <p className="mt-6 max-w-md text-lg text-primary-foreground/75">
               Tuition, admission averages, deadlines and required courses side by side, each with
               the university page it came from. Then keep every deadline in one place. Built for
               Grade 11 and 12 students.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/auth"
                 onClick={() => setAfterLogin("/uni")}
-                className="rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-foreground hover:opacity-90"
+                className="rounded-lg bg-accent px-5 py-2.5 font-semibold text-accent-foreground hover:opacity-90"
               >
                 Sign in or sign up
               </Link>
               <Link
                 to="/uni/compare"
-                className="rounded-lg border border-border px-5 py-2.5 font-medium hover:bg-secondary"
+                className="rounded-lg border border-primary-foreground/30 px-5 py-2.5 font-medium hover:bg-primary-foreground/10"
               >
                 Try the comparison
               </Link>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-4 text-sm text-primary-foreground/60">
               An account lets you save programs and get a dashboard with what is due next and what
               changed.
             </p>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-6 shadow-panel">
+          <div className="rounded-xl border border-primary-foreground/15 bg-primary-foreground/[0.05] p-6">
             <h2 className="font-display text-xl font-medium">
               Published averages, as the universities state them
             </h2>
-            {isLoading && <p className="mt-4 text-sm text-muted-foreground">Loading programs…</p>}
+            {isLoading && (
+              <p className="mt-4 text-sm text-primary-foreground/60">Loading programs…</p>
+            )}
             {isError && (
-              <p className="mt-4 text-sm text-destructive">
+              <p className="mt-4 text-sm text-primary-foreground/80">
                 The programs could not be loaded. Reload the page.
               </p>
             )}
             {data && (
               <>
-                <ul className="mt-5 divide-y divide-border">
+                <ul className="mt-5 divide-y divide-primary-foreground/10">
                   {data.map((p) => {
                     const lo = p.avg_low == null ? null : +p.avg_low;
                     const hi = p.avg_high == null ? null : +p.avg_high;
@@ -75,17 +77,17 @@ export function UniShowcase() {
                       >
                         <div>
                           <div className="font-medium">{p.universities.name}</div>
-                          <div className="text-xs text-muted-foreground tabular-nums">
+                          <div className="text-xs text-primary-foreground/60 tabular-nums">
                             Apply {p.application_deadline ? short(p.application_deadline) : "n/a"}
                           </div>
                         </div>
                         <div
-                          className="relative h-2 rounded-full bg-muted"
+                          className="relative h-2.5 rounded-full bg-primary-foreground/12"
                           role="img"
                           aria-label={`${p.universities.name}: ${p.admission_range_text ?? "no average published"}`}
                         >
                           {lo == null && (
-                            <span className="absolute top-3 text-[11px] text-muted-foreground">
+                            <span className="absolute top-4 text-[11px] text-primary-foreground/60">
                               No range published
                             </span>
                           )}
@@ -108,7 +110,7 @@ export function UniShowcase() {
                     );
                   })}
                 </ul>
-                <div className="mt-1 grid grid-cols-[5.5rem_1fr_4.5rem] gap-x-4 text-xs text-muted-foreground sm:grid-cols-[6.5rem_1fr_5rem]">
+                <div className="mt-1 grid grid-cols-[5.5rem_1fr_4.5rem] gap-x-4 text-xs text-primary-foreground/60 sm:grid-cols-[6.5rem_1fr_5rem]">
                   <span />
                   <span className="relative h-4 tabular-nums">
                     {[75, 85, 95].map((n) => (
@@ -125,17 +127,16 @@ export function UniShowcase() {
                 </div>
               </>
             )}
-            <p className="mt-4 text-xs text-muted-foreground">
+            <p className="mt-4 text-xs text-primary-foreground/60">
               Live from the Lumin UNI database. A faded bar is a minimum with no top end; no bar
               means the university publishes no range. Every fact links to its source page.
             </p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section
-          aria-label="What you can do"
-          className="grid gap-8 border-t border-border pt-10 sm:grid-cols-3"
-        >
+      <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
+        <section aria-label="What you can do" className="grid gap-8 pt-14 sm:grid-cols-3">
           {[
             [
               "Compare",
@@ -157,16 +158,16 @@ export function UniShowcase() {
           ))}
         </section>
 
-        <section className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-primary px-8 py-8 text-primary-foreground">
+        <section className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-accent px-8 py-8 text-accent-foreground">
           <div>
             <h2 className="font-display text-2xl font-medium">Start with your own average</h2>
-            <p className="mt-1 max-w-md text-primary-foreground/75">
+            <p className="mt-1 max-w-md text-accent-foreground/80">
               Try the comparison without an account. Sign up when you want to save a program.
             </p>
           </div>
           <Link
             to="/uni/compare"
-            className="rounded-lg bg-background px-5 py-2.5 font-medium text-foreground hover:opacity-90"
+            className="rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:opacity-90"
           >
             Try the comparison
           </Link>
