@@ -33,7 +33,7 @@ function SaveButton({ programId }: { programId: number }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data: saved } = useQuery({
+  const { data: saved, isLoading: savedLoading } = useQuery({
     queryKey: ["uni-saved-ids", user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -50,11 +50,12 @@ function SaveButton({ programId }: { programId: number }) {
   return (
     <button
       type="button"
-      className="rounded-xl border-2 border-border px-3 py-1 text-sm font-medium hover:border-accent"
+      className="rounded-xl border-2 border-border px-3 py-1 text-sm font-medium hover:border-accent disabled:cursor-wait disabled:opacity-60"
+      disabled={savedLoading}
       onClick={async () => {
         if (!user) {
           setAfterLogin("/uni");
-          return void navigate({ to: "/auth" });
+          return void navigate({ to: "/auth", search: { product: "uni" } });
         }
         const { error } = await uniDb
           .from("uni_applications")
@@ -73,9 +74,11 @@ const MIN = 75;
 const MAX = 100;
 const pct = (v: number) => Math.min(100, Math.max(0, ((v - MIN) / (MAX - MIN)) * 100));
 function UniPage() {
-  const { data, isLoading, isError } = useQuery({
+  const { session } = useAuth();
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["uni-programs"],
     queryFn: fetchPrograms,
+    retry: 2,
   });
   const [avg, setAvg] = useState(90);
   const [prov, setProv] = useState<"" | "BC" | "ON">("");
@@ -100,27 +103,46 @@ function UniPage() {
 
   return (
     <UniShell>
-      <UniBand>
-        <h1 className="max-w-3xl font-display text-4xl leading-[1.05] font-medium sm:text-6xl">
-          Where can your average take you in computer science?
-        </h1>
-        <p className="mt-5 max-w-2xl text-lg text-primary-foreground/75">
-          Six universities in BC and Ontario, side by side: first-year tuition, degree length and
-          the admission average each one publishes. Every fact links to the page it came from.
-        </p>
-      </UniBand>
-      <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
+      {session ? (
+        <div className="border-b border-border bg-card/70">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
+            <div>
+              <p className="text-xs font-semibold tracking-[0.16em] text-accent uppercase">Workspace / Discovery</p>
+              <h1 className="mt-1 font-display text-3xl font-medium">Compare programs</h1>
+              <p className="mt-1 text-sm text-muted-foreground">Find, shortlist and understand your next applications.</p>
+            </div>
+            <Link to="/uni" className="hidden rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-secondary sm:inline-flex">Back to dashboard</Link>
+          </div>
+        </div>
+      ) : (
+        <UniBand>
+          <h1 className="max-w-3xl font-display text-4xl leading-[1.05] font-medium sm:text-6xl">
+            Where can your average take you in computer science?
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg text-primary-foreground/75">
+            Six universities in BC and Ontario, side by side: first-year tuition, degree length and
+            the admission average each one publishes. Every fact links to the page it came from.
+          </p>
+        </UniBand>
+      )}
+      <main id="main-content" className={cn("mx-auto px-6 pb-20", session ? "max-w-6xl pt-6" : "max-w-5xl")}>
         <p className="mt-8 max-w-2xl rounded-xl border border-border bg-card px-4 py-3 text-sm">
           <b className="font-medium">Read this first.</b> A student collected these facts from each
           university's own website. They can be out of date or wrong, and this site is not
           affiliated with any university. Confirm on the university's page before you apply.
         </p>
 
-        {isLoading && <p className="py-10 text-muted-foreground">Loading programs…</p>}
+        {isLoading && (
+          <div className="grid gap-3 py-10 sm:grid-cols-2" role="status" aria-label="Loading programs">
+            {[1, 2, 3, 4].map((n) => <div key={n} className="h-28 animate-pulse rounded-2xl border border-border bg-card/60" />)}
+          </div>
+        )}
         {isError && (
-          <p className="py-10 text-destructive">
-            The programs could not be loaded. Check your connection and reload the page.
-          </p>
+          <div className="my-8 rounded-2xl border border-destructive/30 bg-destructive/5 p-6">
+            <h2 className="font-display text-xl font-semibold">Programs could not load</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Check your connection, then try again. Your account and saved applications are unchanged.</p>
+            <button type="button" onClick={() => void refetch()} className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Try again</button>
+          </div>
         )}
 
         {data && (
@@ -146,7 +168,7 @@ function UniPage() {
                     step={0.5}
                     value={avg}
                     inputMode="decimal"
-                    onChange={(e) => setAvg(+e.target.value || 0)}
+                    onChange={(e) => setAvg(Math.min(MAX, Math.max(MIN, +e.target.value || MIN)))}
                     className="w-32 rounded-xl border-2 border-border bg-background/60 px-3 py-1.5 font-display text-2xl font-semibold"
                   />
                 </label>

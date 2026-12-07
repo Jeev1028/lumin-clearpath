@@ -81,7 +81,7 @@ export function LuminWordmark({ className }: { className?: string }) {
       <LuminBookMark className="h-14 w-14 sm:h-16 sm:w-16" />
       <div className="leading-none">
         <span className="font-display text-lg font-semibold tracking-tight">Lumin AI</span>
-        <span className="ml-2 text-xs text-muted-foreground">by ClearPath</span>
+        <span className="ml-2 text-xs text-muted-foreground">ClearPath by Lumin</span>
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ const SECTIONS = [
   ],
   [
     "Your account",
-    "Lumin UNI uses the same account as Lumin ClearPath. You only need one to save programs and get a dashboard. The comparison works without one.",
+    "Lumin UNI uses your Lumin Account, shared with ClearPath. You only need one account to save programs and get a dashboard. The comparison works without one.",
   ],
 ] as const;
 

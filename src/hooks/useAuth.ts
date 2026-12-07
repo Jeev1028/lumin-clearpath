@@ -42,25 +42,53 @@ export function useAuth() {
   const [needsMfa, setNeedsMfa] = useState(false);
 
   useEffect(() => {
+    let alive = true;
+    let listener: { subscription: { unsubscribe: () => void } } | null = null;
+    const sessionTimeout = window.setTimeout(() => {
+      if (alive) setLoading(false);
+    }, 1500);
+
     async function refreshMfaStatus(userId: string) {
-      const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      const required = Boolean(data && data.nextLevel === "aal2" && data.currentLevel !== data.nextLevel);
-      const satisfiedByBackupCode = readBackupOverride() === userId;
-      setNeedsMfa(required && !satisfiedByBackupCode);
+      try {
+        const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (!alive) return;
+        const required = Boolean(data && data.nextLevel === "aal2" && data.currentLevel !== data.nextLevel);
+        setNeedsMfa(required && readBackupOverride() !== userId);
+      } catch {
+        if (alive) setNeedsMfa(false);
+      }
     }
-    const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
-      setSession(next);
-      setLoading(false);
-      if (event === "SIGNED_OUT") clearBackupOverride();
-      if (next) void refreshMfaStatus(next.user.id);
-      else setNeedsMfa(false);
-    });
-    supabase.auth.getSession().then(({ data }) => {
+
+    try {
+      listener = supabase.auth.onAuthStateChange((event, next) => {
+        if (!alive) return;
+        setSession(next);
+        setLoading(false);
+        if (event === "SIGNED_OUT") clearBackupOverride();
+        if (next) void refreshMfaStatus(next.user.id);
+        else setNeedsMfa(false);
+      }).data;
+    } catch {
+      // The public signed-out experience must still render if auth cannot initialize.
+    }
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      window.clearTimeout(sessionTimeout);
       setSession(data.session);
       setLoading(false);
       if (data.session) void refreshMfaStatus(data.session.user.id);
+    }).catch(() => {
+      if (!alive) return;
+      window.clearTimeout(sessionTimeout);
+      setLoading(false);
     });
-    return () => listener.subscription.unsubscribe();
+
+    return () => {
+      alive = false;
+      window.clearTimeout(sessionTimeout);
+      listener?.subscription.unsubscribe();
+    };
   }, []);
 
   const user: User | null = session?.user ?? null;

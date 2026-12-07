@@ -17,16 +17,21 @@ export function UniShowcase() {
 
   return (
     <UniShell>
-      <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-5xl items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[1fr_1.1fr]">
+      <section className="relative overflow-hidden bg-primary text-primary-foreground">
+        <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border border-primary-foreground/10" />
+        <div className="pointer-events-none absolute right-12 top-24 hidden size-40 rounded-full border border-accent/20 sm:block" />
+        <div className="relative mx-auto grid max-w-5xl items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <h1 className="font-display text-4xl leading-[1.06] font-medium sm:text-5xl">
-              Compare computer science at six BC and Ontario universities
+            <p className="mb-5 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-accent uppercase">
+              <span className="h-px w-8 bg-accent" />
+              Make the next step clearer
+            </p>
+            <h1 className="max-w-xl font-display text-5xl leading-[0.98] font-medium tracking-tight sm:text-7xl">
+              Find the programs that fit your future.
             </h1>
-            <p className="mt-6 max-w-md text-lg text-primary-foreground/75">
-              Tuition, admission averages, deadlines and required courses side by side, each with
-              the university page it came from. Then keep every deadline in one place. Built for
-              Grade 11 and 12 students.
+            <p className="mt-6 max-w-md text-lg leading-8 text-primary-foreground/75">
+              Compare computer science at six BC and Ontario universities—tuition, admission ranges,
+              deadlines and required courses—with the official page behind every fact.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
@@ -49,12 +54,29 @@ export function UniShowcase() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-primary-foreground/15 bg-primary-foreground/[0.05] p-6">
-            <h2 className="font-display text-xl font-medium">
-              Published averages, as the universities state them
-            </h2>
+          <div className="rounded-xl border border-primary-foreground/15 bg-primary-foreground/[0.05] p-5 shadow-panel sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold tracking-[0.16em] text-accent uppercase">The live picture</p>
+                <h2 className="mt-2 font-display text-xl font-medium">
+                  Published averages, as universities state them
+                </h2>
+              </div>
+              <span className="shrink-0 rounded-full border border-primary-foreground/15 px-2.5 py-1 text-xs text-primary-foreground/60">
+                6 programs
+              </span>
+            </div>
             {isLoading && (
-              <p className="mt-4 text-sm text-primary-foreground/60">Loading programs…</p>
+              <div className="mt-5 space-y-3" role="status" aria-label="Loading university programs">
+                {[1, 2, 3, 4].map((n) => (
+                  <div key={n} className="flex items-center gap-4 py-2">
+                    <span className="h-4 w-20 animate-pulse rounded-full bg-primary-foreground/10" />
+                    <span className="h-2 flex-1 animate-pulse rounded-full bg-primary-foreground/10" />
+                    <span className="h-4 w-16 animate-pulse rounded-full bg-primary-foreground/10" />
+                  </div>
+                ))}
+                <span className="sr-only">Loading programs…</span>
+              </div>
             )}
             {isError && (
               <p className="mt-4 text-sm text-primary-foreground/80">
@@ -127,9 +149,13 @@ export function UniShowcase() {
                 </div>
               </>
             )}
-            <p className="mt-4 text-xs text-primary-foreground/60">
-              Live from the Lumin UNI database. A faded bar is a minimum with no top end; no bar
-              means the university publishes no range. Every fact links to its source page.
+            <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-[11px] text-primary-foreground/60">
+              <span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full bg-accent" /> Published range</span>
+              <span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full bg-accent/40" /> Minimum, no upper limit</span>
+              <span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full bg-primary-foreground/20" /> Not published</span>
+            </div>
+            <p className="mt-3 text-xs text-primary-foreground/60">
+              Live from the Lumin UNI database. Every fact links to its source page.
             </p>
           </div>
         </div>
@@ -139,7 +165,7 @@ export function UniShowcase() {
         <section aria-label="What you can do" className="grid gap-10 pt-14 sm:grid-cols-3 sm:gap-8">
           {[
             [
-              "Compare",
+              "01 / Compare",
               "Type your average and see it against each university's published range. Filter by province and tuition, and ask the guide a question about the programs.",
               <div key="v" className="relative h-2.5 rounded-full bg-muted">
                 <div className="absolute inset-y-0 left-[44%] w-[26%] rounded-full bg-accent" />
@@ -147,7 +173,7 @@ export function UniShowcase() {
               </div>,
             ],
             [
-              "Track",
+              "02 / Track",
               "Save a program, set its stage from interested to decision, and add your own to-dos like a supplemental essay or a reference letter.",
               <div key="v" className="flex items-center gap-1.5" aria-hidden>
                 {[1, 1, 1, 0, 0].map((on, i) => (
@@ -159,7 +185,7 @@ export function UniShowcase() {
               </div>,
             ],
             [
-              "Stay current",
+              "03 / Stay current",
               "Your dashboard lists what is due next. When a saved program's tuition, deadline, courses or average changes, it shows up there.",
               <div
                 key="v"

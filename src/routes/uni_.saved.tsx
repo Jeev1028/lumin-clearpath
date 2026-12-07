@@ -47,7 +47,7 @@ function SavedPage() {
     if (!loading && !user) void navigate({ to: "/auth" });
   }, [loading, user, navigate]);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["uni-apps", user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -71,6 +71,12 @@ function SavedPage() {
 
   if (loading || !user) return null;
   const apps = data ?? [];
+  const [removing, setRemoving] = useState<string | null>(null);
+  const remove = async (id: string) => {
+    setRemoving(id);
+    await uniDb.from("uni_applications").delete().eq("id", id).then(done);
+    setRemoving(null);
+  };
   const urgent = apps
     .filter((a) => ["interested", "in_progress"].includes(a.stage))
     .filter((a) =>
@@ -118,8 +124,15 @@ function SavedPage() {
           </section>
         )}
 
-        {isLoading && <p className="text-muted-foreground">Loading…</p>}
-        {!isLoading && apps.length === 0 && (
+        {isLoading && <p className="text-muted-foreground">Loading your applications…</p>}
+        {isError && (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6">
+            <h2 className="font-display text-xl font-semibold">Applications could not load</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Your saved data is unchanged. Try again.</p>
+            <Button type="button" className="mt-4" onClick={() => void refetch()}>Try again</Button>
+          </div>
+        )}
+        {!isLoading && !isError && apps.length === 0 && (
           <p className="rounded-2xl border border-border/70 bg-card/70 p-6 text-muted-foreground">
             Nothing saved yet. Open a program on the{" "}
             <Link to="/uni/compare" className="text-accent underline underline-offset-4">
@@ -188,11 +201,9 @@ function SavedPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() =>
-                        void uniDb.from("uni_applications").delete().eq("id", a.id).then(done)
-                      }
+                      onClick={() => void remove(a.id)}
                     >
-                      Remove
+                      {removing === a.id ? "Removing…" : "Remove"}
                     </Button>
                   </div>
                 </div>

@@ -115,8 +115,13 @@ export function UniShell({ children }: { children: ReactNode }) {
                 to="/uni"
                 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-tight"
               >
-                <UniMark />
-                Lumin UNI
+                <UniMark className="h-9 w-9" />
+                <span>
+                  <span className="block leading-none">Lumin UNI</span>
+                  <span className="mt-1 hidden text-[9px] font-sans font-semibold tracking-[0.18em] text-muted-foreground uppercase sm:block">
+                    Find your next step
+                  </span>
+                </span>
               </Link>
               <div className="flex items-center gap-3 text-sm">
                 <Link
@@ -135,7 +140,7 @@ export function UniShell({ children }: { children: ReactNode }) {
                   </button>
                 ) : (
                   <Link
-                    to="/auth"
+                    to="/auth?product=uni"
                     onClick={() => setAfterLogin("/uni")}
                     className="rounded-full border border-border px-3.5 py-1.5 font-medium transition-colors hover:bg-secondary"
                   >
@@ -176,7 +181,7 @@ export function UniShell({ children }: { children: ReactNode }) {
             <Link to="/" className="underline underline-offset-4">
               Lumin ClearPath
             </Link>
-            , and uses the same account.
+            , and uses your Lumin Account.
           </p>
         </footer>
         <UniTour isOpen={tourOpen} onClose={closeTour} />
@@ -189,10 +194,39 @@ export function UniShell({ children }: { children: ReactNode }) {
 export function UniMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="8" fill="var(--primary)" />
-      <rect x="6" y="7" width="13" height="4" rx="2" fill="var(--accent)" />
-      <rect x="11" y="14" width="15" height="4" rx="2" fill="var(--accent)" />
-      <rect x="8" y="21" width="11" height="4" rx="2" fill="var(--accent)" />
+      <defs>
+        <filter id="uni-mark-glow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="1.4" result="blur" />
+          <feFlood floodColor="var(--accent)" floodOpacity=".55" />
+          <feComposite in2="blur" operator="in" />
+          <feMerge>
+            <feMergeNode />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <rect width="32" height="32" rx="10" fill="var(--primary)" />
+      {/* A cap and an open-book fold share one silhouette; the amber center is Lumin's light. */}
+      <path
+        d="M4.5 13.5 16 6l11.5 7.5L16 21 4.5 13.5Z"
+        fill="none"
+        stroke="var(--background)"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 16.1v5.2L16 27l8-5.7v-5.2M16 21v6"
+        fill="none"
+        stroke="var(--background)"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <path
+        d="m16 9.2.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"
+        fill="var(--accent)"
+        filter="url(#uni-mark-glow)"
+      />
     </svg>
   );
 }

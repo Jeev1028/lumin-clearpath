@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { LuminWordmark } from "@/components/lumin/LuminMark";
+import { UniMark } from "@/components/uni/UniShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -99,9 +100,11 @@ function AuthPage() {
   const [resetSent, setResetSent] = useState(false);
   const [isNative, setIsNative] = useState(false);
   const [googleStage, setGoogleStage] = useState<GoogleStage>("idle");
+  const [uniMode, setUniMode] = useState(false);
 
   useEffect(() => {
     setIsNative(isNativeApp());
+    setUniMode(new URLSearchParams(window.location.search).get("product") === "uni");
   }, []);
 
   useEffect(() => {
@@ -366,19 +369,32 @@ function AuthPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-deep">
+    <div className={uniMode ? "uni-theme relative flex min-h-screen flex-col overflow-hidden" : "relative flex min-h-screen flex-col overflow-hidden bg-deep"}>
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden>
-        <div className="glow-orb absolute -top-40 left-1/2 h-[32rem] w-[32rem] -translate-x-1/2 opacity-50" />
+        {uniMode ? (
+          <>
+            <div className="absolute -right-24 -top-24 size-[34rem] rounded-full border border-primary/10" />
+            <div className="absolute left-1/2 top-1/4 size-72 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
+          </>
+        ) : (
+          <div className="glow-orb absolute -top-40 left-1/2 h-[32rem] w-[32rem] -translate-x-1/2 opacity-50" />
+        )}
       </div>
 
       <header className="safe-top w-full">
-        <div className="mx-auto max-w-6xl px-6 py-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
           <Link
-            to={session ? "/home" : "/"}
-            className="inline-block transition-transform duration-200 hover:scale-[1.02]"
+            to={uniMode ? "/uni" : session ? "/home" : "/"}
+            className="inline-flex items-center gap-3 transition-transform duration-200 hover:scale-[1.02]"
           >
-            <LuminWordmark />
+            {uniMode ? <span className="uni-login-mark"><UniMark /></span> : <LuminWordmark />}
+            {uniMode ? <span className="font-display text-2xl font-semibold tracking-tight">Lumin UNI</span> : null}
           </Link>
+          {uniMode && (
+            <Link to="/" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              Back to ClearPath
+            </Link>
+          )}
         </div>
       </header>
       <main id="main-content" className="flex flex-1 items-center justify-center px-6 pb-20">
@@ -391,7 +407,7 @@ function AuthPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             {mode === "reset"
               ? "We'll email you a link to set a new password."
-              : "Your conversations stay saved to your ClearPath account."}
+              : "Your conversations stay saved to your Lumin Account."}
           </p>
 
           {mode === "reset" && resetSent ? (

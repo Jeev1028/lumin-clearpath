@@ -43,12 +43,17 @@ export function UniChat({ average }: { average: number }) {
 
   return (
     <div className="rounded-3xl border border-border/70 bg-card/70 p-5 shadow-panel backdrop-blur-sm sm:p-7">
-      <div className="mb-4 flex items-center gap-2">
-        <h2 className="font-display text-xl font-semibold">Ask Lumin AI about these programs</h2>
+      <div className="mb-4 flex items-center gap-3">
+        <div className="grid size-9 place-items-center rounded-xl bg-primary text-accent shadow-sm" aria-hidden>
+          <span className="text-sm font-bold">✦</span>
+        </div>
+        <div>
+          <p className="text-[10px] font-semibold tracking-[0.16em] text-accent uppercase">Lumin AI / UNI guide</p>
+          <h2 className="font-display text-xl font-semibold">Ask about your options</h2>
+        </div>
       </div>
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
-        The guide answers only from the data on this page. It will say when something was not found,
-        and it never predicts whether you will get in.
+        Your Lumin AI guide uses the checked UNI database to explain tuition, ranges, deadlines and courses. It will say when something was not found, and it never predicts whether you will get in.
       </p>
 
       <div ref={scrollRef} className="flex max-h-72 min-h-24 flex-col gap-3 overflow-y-auto pr-1">

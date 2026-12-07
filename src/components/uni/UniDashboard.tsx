@@ -55,6 +55,8 @@ const SEEN_KEY = (id: string) => `uni-dashboard-seen:${id}`;
 export function UniDashboard() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const meta = (user?.user_metadata ?? {}) as Record<string, string | undefined>;
+  const firstName = (meta["full_name"] || meta["name"] || user?.email || "there").split(" ")[0];
 
   useEffect(() => {
     if (!loading && !user) void navigate({ to: "/auth" });
@@ -154,7 +156,8 @@ export function UniDashboard() {
   return (
     <UniShell>
       <UniBand>
-        <h1 className="font-display text-4xl font-medium sm:text-5xl">My dashboard</h1>
+        <p className="text-xs font-semibold tracking-[0.16em] text-accent uppercase">Your workspace</p>
+        <h1 className="mt-2 font-display text-4xl font-medium sm:text-5xl">Good to see you, {firstName}</h1>
         <p className="mt-3 max-w-2xl text-primary-foreground/75">
           Your saved programs, what is due next, and anything that changed on a program you saved.{" "}
           <Link to="/uni/compare" className="text-[var(--accent)] underline underline-offset-4">

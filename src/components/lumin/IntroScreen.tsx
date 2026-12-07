@@ -333,7 +333,7 @@ export function IntroScreen() {
             <p className="font-display text-2xl font-semibold tracking-tight text-white">
               Lumin AI
             </p>
-            <p className="mt-1 text-sm text-white/50">by ClearPath</p>
+            <p className="mt-1 text-sm text-white/50">ClearPath by Lumin</p>
           </div>
           <p
             className="animate-intro-text-in absolute bottom-8 text-xs text-white/30"
