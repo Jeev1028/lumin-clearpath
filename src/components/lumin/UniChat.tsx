@@ -47,11 +47,11 @@ export function UniChat({ average }: { average: number }) {
         <h2 className="font-display text-xl font-semibold">Ask Lumin AI about these programs</h2>
       </div>
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
-        The guide answers only from the data on this page. It will say when something was not
-        found, and it never predicts whether you will get in.
+        The guide answers only from the data on this page. It will say when something was not found,
+        and it never predicts whether you will get in.
       </p>
 
-      <div ref={scrollRef} className="flex h-72 flex-col gap-3 overflow-y-auto pr-1">
+      <div ref={scrollRef} className="flex max-h-72 min-h-24 flex-col gap-3 overflow-y-auto pr-1">
         {messages.length === 0 && (
           <div className="flex flex-wrap content-center gap-2">
             {suggestions.map((s) => (

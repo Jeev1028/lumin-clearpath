@@ -155,10 +155,10 @@ export function UniDashboard() {
     <UniShell>
       <main id="main-content" className="mx-auto max-w-5xl px-6 pb-20">
         <section className="pt-10 pb-4">
-          <h1 className="font-display text-4xl font-semibold sm:text-5xl">My dashboard</h1>
+          <h1 className="font-display text-4xl font-medium sm:text-5xl">My dashboard</h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             Your saved programs, what is due next, and anything that changed on a program you saved.{" "}
-            <Link to="/uni" className="text-accent underline underline-offset-4">
+            <Link to="/uni/compare" className="text-accent underline underline-offset-4">
               Compare programs
             </Link>
             {" · "}
@@ -174,23 +174,28 @@ export function UniDashboard() {
         )}
 
         {apps.isSuccess && list.length === 0 && (
-          <p className="rounded-2xl border border-border/70 bg-card/70 p-6 text-muted-foreground">
-            Nothing saved yet. Open a program on the{" "}
-            <Link to="/uni" className="text-accent underline underline-offset-4">
-              Lumin UNI page
-            </Link>{" "}
-            and choose "Save to my applications". Deadlines, to-dos and changes to your programs
-            show up here.
-          </p>
+          <div className="rounded-xl border border-border bg-card p-8">
+            <h2 className="font-display text-2xl font-medium">Nothing saved yet</h2>
+            <p className="mt-2 max-w-md text-muted-foreground">
+              Save a program from the comparison. Its deadline, your to-dos and any change to its
+              facts will show up here.
+            </p>
+            <Link
+              to="/uni/compare"
+              className="mt-5 inline-block rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:opacity-90"
+            >
+              Compare programs
+            </Link>
+          </div>
         )}
 
         {list.length > 0 && (
           <>
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <dl className="grid grid-cols-2 divide-border rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x">
               {stats.map(([k, v]) => (
-                <div key={k} className="rounded-2xl border border-border/70 bg-card/70 p-4">
+                <div key={k} className="p-5">
                   <dt className="text-sm text-muted-foreground">{k}</dt>
-                  <dd className="mt-1 font-display text-3xl font-semibold tabular-nums">{v}</dd>
+                  <dd className="mt-1 font-display text-4xl font-medium tabular-nums">{v}</dd>
                 </div>
               ))}
             </dl>

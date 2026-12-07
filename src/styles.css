@@ -708,3 +708,11 @@ html[data-hide-boot-cover="true"] #native-boot-cover {
 .uni-theme .shadow-panel {
   box-shadow: 0 1px 2px oklch(0.22 0.03 255 / 0.08);
 }
+
+/* Lumin UNI: calmer corners and hairlines than the ClearPath defaults, so cards read as paper, not bubbles. */
+.uni-theme .rounded-3xl { border-radius: 14px; }
+.uni-theme .rounded-2xl { border-radius: 12px; }
+.uni-theme .rounded-xl { border-radius: 10px; }
+.uni-theme .border-2 { border-width: 1px; }
+.uni-theme h1, .uni-theme h2 { letter-spacing: -0.012em; text-wrap: balance; }
+.uni-theme ::selection { background: color-mix(in oklch, var(--accent) 22%, transparent); }

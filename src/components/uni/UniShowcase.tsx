@@ -5,6 +5,9 @@ import { UniShell } from "@/components/uni/UniShell";
 import { setAfterLogin } from "@/lib/after-login";
 import { fetchPrograms, money } from "@/lib/uni-programs";
 
+const short = (d: string) =>
+  new Date(`${d}T00:00`).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+
 // What a signed-out visitor sees at /uni: what it is, a live slice of the real data, and the way in.
 export function UniShowcase() {
   const { data, isLoading, isError } = useQuery({
@@ -18,24 +21,24 @@ export function UniShowcase() {
         <section className="grid items-center gap-10 pt-14 pb-12 lg:grid-cols-[1fr_1.15fr]">
           <div>
             <h1 className="font-display text-4xl leading-[1.08] font-medium sm:text-5xl">
-              Compare computer science at six BC and Ontario universities, then keep every deadline
-              in one place
+              Compare computer science at six BC and Ontario universities
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              Tuition, published admission averages, deadlines and required courses side by side,
-              each fact with the university page it came from. Built for Grade 11 and 12 students.
+              Tuition, admission averages, deadlines and required courses side by side, each with
+              the university page it came from. Then keep every deadline in one place. Built for
+              Grade 11 and 12 students.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 to="/auth"
                 onClick={() => setAfterLogin("/uni")}
-                className="rounded-md bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:opacity-90"
+                className="rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:opacity-90"
               >
                 Sign in or sign up
               </Link>
               <Link
                 to="/uni/compare"
-                className="rounded-md border border-border px-5 py-2.5 font-medium hover:bg-secondary"
+                className="rounded-lg border border-border px-5 py-2.5 font-medium hover:bg-secondary"
               >
                 Try the comparison
               </Link>
@@ -46,8 +49,10 @@ export function UniShowcase() {
             </p>
           </div>
 
-          <div className="rounded-lg border border-border bg-card p-5 shadow-panel">
-            <h2 className="font-display text-xl font-medium">From the data today</h2>
+          <div className="rounded-xl border border-border bg-card p-6 shadow-panel">
+            <h2 className="font-display text-xl font-medium">
+              Published averages, as the universities state them
+            </h2>
             {isLoading && <p className="mt-4 text-sm text-muted-foreground">Loading programs…</p>}
             {isError && (
               <p className="mt-4 text-sm text-destructive">
@@ -55,53 +60,74 @@ export function UniShowcase() {
               </p>
             )}
             {data && (
-              <div className="scroll-x-contain mt-3">
-                <table className="w-full text-left text-sm">
-                  <caption className="sr-only">
-                    First-year tuition, application deadline and published average by university
-                  </caption>
-                  <thead className="text-xs text-muted-foreground">
-                    <tr>
-                      <th scope="col" className="py-2 pr-3 font-medium">
-                        University
-                      </th>
-                      <th scope="col" className="py-2 pr-3 text-right font-medium">
-                        First-year tuition
-                      </th>
-                      <th scope="col" className="py-2 pr-3 font-medium">
-                        Apply by
-                      </th>
-                      <th scope="col" className="py-2 font-medium">
-                        Published average
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.map((p) => (
-                      <tr key={p.id} className="border-t border-border align-top">
-                        <th scope="row" className="py-2.5 pr-3 font-medium">
-                          {p.universities.name}
-                        </th>
-                        <td className="py-2.5 pr-3 text-right tabular-nums">
-                          {p.tuition_first_year_cad
-                            ? money(+p.tuition_first_year_cad)
-                            : "Not found"}
-                        </td>
-                        <td className="whitespace-nowrap py-2.5 pr-3 tabular-nums">
-                          {p.application_deadline ?? "Not collected"}
-                        </td>
-                        <td className="py-2.5 text-muted-foreground">
-                          {p.admission_range_text ?? "None published"}
-                        </td>
-                      </tr>
+              <>
+                <ul className="mt-5 divide-y divide-border">
+                  {data.map((p) => {
+                    const lo = p.avg_low == null ? null : +p.avg_low;
+                    const hi = p.avg_high == null ? null : +p.avg_high;
+                    const open = !!p.avg_open_ended;
+                    const left = lo == null ? 0 : ((lo - 75) / 25) * 100;
+                    const width = lo == null ? 0 : (((open ? 100 : hi!) - lo) / 25) * 100;
+                    return (
+                      <li
+                        key={p.id}
+                        className="grid grid-cols-[5.5rem_1fr_4.5rem] items-center gap-x-4 py-3 sm:grid-cols-[6.5rem_1fr_5rem]"
+                      >
+                        <div>
+                          <div className="font-medium">{p.universities.name}</div>
+                          <div className="text-xs text-muted-foreground tabular-nums">
+                            Apply {p.application_deadline ? short(p.application_deadline) : "n/a"}
+                          </div>
+                        </div>
+                        <div
+                          className="relative h-2 rounded-full bg-muted"
+                          role="img"
+                          aria-label={`${p.universities.name}: ${p.admission_range_text ?? "no average published"}`}
+                        >
+                          {lo == null && (
+                            <span className="absolute top-3 text-[11px] text-muted-foreground">
+                              No range published
+                            </span>
+                          )}
+                          {lo != null && (
+                            <div
+                              className={
+                                "absolute inset-y-0 rounded-full bg-accent " +
+                                (open
+                                  ? "[mask-image:linear-gradient(90deg,#000_55%,transparent)]"
+                                  : "")
+                              }
+                              style={{ left: `${left}%`, width: `${width}%` }}
+                            />
+                          )}
+                        </div>
+                        <div className="text-right text-sm tabular-nums">
+                          {p.tuition_first_year_cad ? money(+p.tuition_first_year_cad) : "n/a"}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-1 grid grid-cols-[5.5rem_1fr_4.5rem] gap-x-4 text-xs text-muted-foreground sm:grid-cols-[6.5rem_1fr_5rem]">
+                  <span />
+                  <span className="relative h-4 tabular-nums">
+                    {[75, 85, 95].map((n) => (
+                      <span
+                        key={n}
+                        className="absolute -translate-x-1/2"
+                        style={{ left: `${((n - 75) / 25) * 100}%` }}
+                      >
+                        {n}%
+                      </span>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </span>
+                  <span className="text-right">1st-year tuition</span>
+                </div>
+              </>
             )}
-            <p className="mt-3 text-xs text-muted-foreground">
-              Live from the Lumin UNI database. Open a program in the comparison to see its sources
-              and the date each fact was checked.
+            <p className="mt-4 text-xs text-muted-foreground">
+              Live from the Lumin UNI database. A faded bar is a minimum with no top end; no bar
+              means the university publishes no range. Every fact links to its source page.
             </p>
           </div>
         </section>
@@ -131,7 +157,22 @@ export function UniShowcase() {
           ))}
         </section>
 
-        <p className="mt-12 max-w-2xl rounded-md border border-border bg-card px-4 py-3 text-sm">
+        <section className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-primary px-8 py-8 text-primary-foreground">
+          <div>
+            <h2 className="font-display text-2xl font-medium">Start with your own average</h2>
+            <p className="mt-1 max-w-md text-primary-foreground/75">
+              Try the comparison without an account. Sign up when you want to save a program.
+            </p>
+          </div>
+          <Link
+            to="/uni/compare"
+            className="rounded-lg bg-background px-5 py-2.5 font-medium text-foreground hover:opacity-90"
+          >
+            Try the comparison
+          </Link>
+        </section>
+
+        <p className="mt-8 max-w-2xl rounded-lg border border-border bg-card px-4 py-3 text-sm">
           <b className="font-medium">Read this first.</b> A student collected these facts from each
           university's own website. They can be out of date or wrong. Confirm on the university's
           page before you apply.
